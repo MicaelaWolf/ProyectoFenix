@@ -1,89 +1,125 @@
 # Grupo Fénix
 
-## Bitácora del proyecto
+> **Bitácora del proyecto**  
+> Registro de objetivos, acuerdos, decisiones técnicas y avances del chatbot.
 
-Este documento registra el objetivo, los acuerdos, las decisiones técnicas, las tareas y los temas pendientes del desarrollo. Se actualizará a medida que avance el proyecto.
+**Última actualización:** 1 de diciembre de 2026  
+**Estado general:** En etapa de diseño y definición
 
-### Registro inicial — 1 de diciembre de 2026
+---
 
-#### Objetivo
+## ¿Qué estamos construyendo?
 
-Diseñar un automatismo que responda consultas mediante un chatbot vinculado a redes y conectado a una base de conocimientos. El sistema debe ayudar a posibles clientes, alumnos actuales y padres con respuestas claras y humanizadas.
+Un chatbot conectado a una **base de conocimientos** para responder de forma clara y humanizada las consultas de posibles clientes, alumnos actuales y padres.
 
-Algunas consultas de ejemplo:
+### Ejemplos de consultas
 
 - ¿Cómo contacto al área administrativa?
 - ¿Habrá cursos presenciales en enero?
 - ¿Qué carreras ofrecen?
-- ¿Qué edad mínima se requiere?
-- ¿Hay disponibilidad en el grupo que me interesa y en qué fecha?
-- ¿Dónde queda la institución? *(Consulta considerada, pero no se incorporará por ahora una tabla de ubicaciones.)*
+- ¿Cuál es la edad mínima para inscribirse?
+- ¿Hay disponibilidad en el grupo que me interesa? ¿En qué fecha?
+- ¿Dónde queda la institución? *(Consulta considerada; por ahora no se incluirá una tabla de ubicaciones.)*
 
-Se podrán agregar más preguntas a la base de conocimientos a medida que se identifiquen necesidades.
+La base de conocimientos podrá ampliarse con nuevas preguntas y respuestas.
 
-#### Flujo previsto
+---
 
-1. Recibir la consulta desde el chatbot y, en una etapa posterior si el tiempo lo permite, desde Telegram, correo electrónico o WhatsApp.
-2. Procesar el mensaje con Python y JSON, ordenando los datos de entrada y salida.
-3. Detectar si el usuario incluyó varias preguntas y separarlas para resolverlas individualmente.
-4. Consultar la base de conocimientos y elaborar una respuesta humanizada con Gemini.
-5. Incluir en las respuestas la edad mínima de 16 años y, cuando corresponda, la disponibilidad del grupo según la fecha o el grupo de interés indicado.
-6. Si la respuesta no es clara o no se encuentra información suficiente, derivar al área administrativa. Si se requiere atención adicional, generar un ticket para que lo gestione un operador.
-7. Si ocurre un error técnico, generar un documento interno que detalle el incidente.
+## Flujo previsto
 
-El acceso a otros recursos cuando la base de conocimientos no alcanza está previsto, pero falta definir qué recursos se utilizarán y bajo qué condiciones.
+```text
+Consulta → Procesamiento → Base de conocimientos → Respuesta
+                                      ↓
+                         Derivación a una persona
+```
 
-#### Componentes y decisiones técnicas
+1. **Recibir** la consulta desde el chatbot. Telegram, correo electrónico y WhatsApp podrían agregarse más adelante, si hay tiempo.
+2. **Procesar** el mensaje con Python y JSON, organizando los datos de entrada y salida.
+3. **Separar** las preguntas cuando el mensaje contenga más de una.
+4. **Buscar y responder** usando la base de conocimientos y Gemini para elaborar una respuesta humanizada.
+5. **Incluir información relevante:** edad mínima de 16 años y, cuando corresponda, disponibilidad del grupo según la fecha o el grupo de interés.
+6. **Derivar si hace falta:** si no se encuentra una respuesta clara, facilitar el contacto administrativo o generar un ticket para un operador.
+7. **Registrar errores:** ante un error técnico, generar un documento interno que describa el incidente.
 
-- **Archivo de texto:** fuente inicial para organizar la información de la base de conocimientos.
-- **Python:** procesamiento de consultas y preparación de los datos de entrada y salida.
-- **JSON:** formato para estructurar e intercambiar esos datos.
-- **n8n:** coordinación de las partes del proyecto y del flujo de información.
-- **Gemini:** modelo para interpretar las consultas y elaborar las respuestas.
-- **Datos tabulares:** se contempla organizar información como estudiantes y cursos; la estructura y el almacenamiento aún deben definirse. La consulta de ubicaciones mediante una tabla queda fuera del alcance por ahora.
+> **Importante:** está previsto consultar otros recursos si la base de conocimientos no alcanza, pero aún falta definir cuáles y en qué condiciones.
 
-La secuencia de tecnologías anotada inicialmente fue: archivo de texto → Python → n8n → Gemini → Python → JSON.
+---
 
-#### Consideraciones para las consultas
+## Tecnologías y componentes
+
+| Componente | Uso previsto |
+|---|---|
+| Archivo de texto | Fuente inicial para organizar la base de conocimientos. |
+| Python | Procesar las consultas y preparar los datos de entrada y salida. |
+| n8n | Coordinar las partes del proyecto y el flujo de información. |
+| Gemini | Interpretar las consultas y elaborar las respuestas. |
+| JSON | Estructurar e intercambiar los datos. |
+| Datos tabulares | Se contempla organizar información de estudiantes y cursos; la estructura y el almacenamiento están por definir. |
+
+**Secuencia técnica anotada:** archivo de texto → Python → n8n → Gemini → Python → JSON.
+
+La consulta de ubicaciones mediante una tabla queda fuera del alcance por ahora.
+
+---
+
+## Criterios para atender consultas
 
 - Considerar como usuarios posibles clientes, alumnos actuales y padres.
-- Admitir que una consulta contenga más de una pregunta y separarla antes de responder.
-- Evaluar cómo manejar preguntas incompletas o cortadas, muchas preguntas en un mismo mensaje y consultas cuya respuesta no pueda determinarse con claridad.
-- Investigar la detección y el filtrado de spam, preguntas falsas y mensajes en otros idiomas; evaluar alternativas en Python y bibliotecas adecuadas antes de definir una solución.
-- No inventar respuestas cuando la información de la base de conocimientos sea insuficiente: facilitar el contacto administrativo o derivar el caso a un operador.
+- Permitir varias preguntas en un mismo mensaje y separarlas antes de responder.
+- Evaluar cómo manejar preguntas incompletas o cortadas, mensajes con muchas preguntas y consultas ambiguas.
+- Investigar cómo detectar y filtrar spam, preguntas falsas y mensajes en otros idiomas; evaluar alternativas y bibliotecas de Python antes de decidir.
+- No inventar respuestas si la información disponible es insuficiente: ofrecer el contacto administrativo o derivar el caso a un operador.
 
-#### Responsabilidades
+---
 
-- **Pía:** responsable principal de mantener este documento de bitácora.
-- **Gonzalo:** diseño del proyecto.
-- **Micaela:** organización del repositorio.
-- **Trabajo conjunto:** revisión de la base de conocimientos y de las preguntas actuales.
+## Responsabilidades
 
-#### Disponibilidad para reuniones
+| Responsable | Tarea |
+|---|---|
+| **Pía** | Responsable principal de mantener esta bitácora. |
+| **Gonzalo** | Diseño del proyecto. |
+| **Micaela** | Organización del repositorio. |
+| **Todo el equipo** | Revisar la base de conocimientos y las preguntas actuales. |
 
-- Horarios indicados: lunes y jueves, de 10:00 a 11:30.
-- No disponibles: miércoles, viernes y sábado.
-- También se indicó que no hay disponibilidad entre las 13:00 y las 16:00.
-- La disponibilidad de los martes no quedó especificada.
+---
 
-### Hitos de desarrollo
+## Disponibilidad para reuniones
 
-Los hitos se utilizarán para organizar el trabajo y registrar su avance. No se marca ninguno como completado en este registro inicial.
+| Día / horario | Disponibilidad indicada |
+|---|---|
+| Lunes y jueves, 10:00–11:30 | Disponible |
+| Miércoles, viernes y sábado | No disponible |
+| 13:00–16:00 | No disponible |
+| Martes | Por confirmar |
 
-1. **Diseñar:** definir el alcance, los usuarios, las consultas y el flujo de atención.
-2. **Preparar:** organizar la base de conocimientos, los datos y el repositorio.
-3. **Construir:** implementar el procesamiento y los componentes del chatbot.
-4. **Integrar:** conectar las tecnologías y los canales que se incluyan en el alcance.
-5. **Probar:** validar consultas normales, múltiples, incompletas, ambiguas, spam y en otros idiomas; revisar también las derivaciones y el registro de incidentes.
-6. **Entregar:** documentar el funcionamiento y presentar la solución.
+---
 
-### Pendientes de definición
+## Hitos de desarrollo
 
-- Precisar el alcance inicial de los canales de atención; Telegram, correo electrónico y WhatsApp se consideran posibles incorporaciones posteriores.
-- Completar y validar las respuestas de la base de conocimientos, incluidos los datos de carreras, cursos, edad mínima, fechas y disponibilidad de grupos, y contacto administrativo.
-- Definir qué significa que una respuesta no sea suficientemente clara y cuándo corresponde derivar a una persona.
-- Especificar los otros recursos de consulta y el procedimiento para crear y asignar tickets.
-- Definir el formato y el lugar de almacenamiento del documento interno de incidentes.
-- Diseñar los datos tabulares previstos para estudiantes y cursos, sin incorporar por ahora una tabla de ubicaciones.
-- Investigar el tratamiento de spam, mensajes falsos, preguntas incompletas o numerosas y mensajes en otros idiomas.
-- Confirmar la disponibilidad de los martes.
+*Todos los hitos están pendientes de inicio en este registro.*
+
+| Estado | Hito | Objetivo |
+|---|---|---|
+| Pendiente | **1. Diseñar** | Definir el alcance, los usuarios, las consultas y el flujo de atención. |
+| Pendiente | **2. Preparar** | Organizar la base de conocimientos, los datos y el repositorio. |
+| Pendiente | **3. Construir** | Implementar el procesamiento y los componentes del chatbot. |
+| Pendiente | **4. Integrar** | Conectar las tecnologías y los canales incluidos en el alcance. |
+| Pendiente | **5. Probar** | Validar consultas normales, múltiples, incompletas, ambiguas, spam y en otros idiomas; revisar derivaciones e incidentes. |
+| Pendiente | **6. Entregar** | Documentar el funcionamiento y presentar la solución. |
+
+---
+
+## Pendientes por definir
+
+- [ ] Precisar los canales incluidos en la primera versión.
+- [ ] Completar y validar las respuestas sobre carreras, cursos, edad mínima, fechas, disponibilidad de grupos y contacto administrativo.
+- [ ] Definir cuándo una respuesta no es suficientemente clara y corresponde derivar a una persona.
+- [ ] Especificar los recursos alternativos y el proceso para crear y asignar tickets.
+- [ ] Definir el formato y el lugar donde se guardarán los informes internos de incidentes.
+- [ ] Diseñar la estructura de datos para estudiantes y cursos. No incluir por ahora una tabla de ubicaciones.
+- [ ] Investigar el tratamiento de spam, preguntas falsas, mensajes incompletos o numerosos y consultas en otros idiomas.
+- [ ] Confirmar la disponibilidad de los martes.
+
+---
+
+*La bitácora se actualizará conforme se tomen decisiones y avance cada hito.*

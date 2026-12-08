@@ -2,7 +2,18 @@
 
 ## Integrantes y acuerdos
 
-Indiquen integrantes, responsabilidades iniciales y cómo revisarán el trabajo entre pares.
+| Responsable | Tarea |
+|---|---|
+| **Pía** | Responsable principal de mantener esta bitácora. |
+| **Gonzalo** | Diseño del proyecto. |
+| **Micaela** | Organización y redacción del repositorio. |
+| **Todo el equipo** | Revisar la base de conocimientos y las preguntas actuales. |
+
+El trabajo se distribuye entre los integrantes para avanzar en distintas partes del proyecto. Se registran tanto las actividades individuales como las sesiones grupales.
+
+Los cambios y decisiones importantes deben compartirse con el resto del equipo para facilitar la integración y mantener la coherencia del proyecto. Los integrantes revisarán los avances de sus compañeros cuando sea necesario.
+
+---
 
 ## Registro de trabajo
 

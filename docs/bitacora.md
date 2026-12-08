@@ -3,7 +3,7 @@
 > **Bitácora del proyecto**  
 > Registro de objetivos, acuerdos, decisiones técnicas y avances del chatbot.
 
-**Última actualización:** 1 de diciembre de 2026  
+**Última actualización:** 8 de diciembre de 2026  
 **Estado general:** En etapa de diseño y definición
 
 ---
@@ -33,15 +33,15 @@ Consulta → Procesamiento → Base de conocimientos → Respuesta
                          Derivación a una persona
 ```
 
-1. **Recibir** la consulta desde el chatbot. Telegram, correo electrónico y WhatsApp podrían agregarse más adelante, si hay tiempo.
-2. **Procesar** el mensaje con Python y JSON, organizando los datos de entrada y salida.
-3. **Separar** las preguntas cuando el mensaje contenga más de una.
-4. **Buscar y responder** usando la base de conocimientos y Gemini para elaborar una respuesta humanizada.
-5. **Incluir información relevante:** edad mínima de 16 años y, cuando corresponda, disponibilidad del grupo según la fecha o el grupo de interés.
-6. **Derivar si hace falta:** si no se encuentra una respuesta clara, facilitar el contacto administrativo o generar un ticket para un operador.
-7. **Registrar errores:** ante un error técnico, generar un documento interno que describa el incidente.
+1. Recibir la consulta desde el chatbot. Telegram, correo electrónico y WhatsApp podrían agregarse más adelante, si hay tiempo.
+2. Procesar el mensaje con Python y JSON, organizando los datos de entrada y salida.
+3. Separar las preguntas cuando el mensaje contenga más de una.
+4. Buscar y responder usando la base de conocimientos y Gemini para elaborar una respuesta humanizada.
+5. Incluir en las respuestas la edad mínima de 16 años y, cuando corresponda, la disponibilidad del grupo según la fecha o el grupo de interés.
+6. Derivar al área administrativa si no se encuentra una respuesta clara o generar un ticket para un operador.
+7. Ante un error técnico, generar un documento interno que detalle el incidente.
 
-> **Importante:** está previsto consultar otros recursos si la base de conocimientos no alcanza, pero aún falta definir cuáles y en qué condiciones.
+Está previsto consultar otros recursos si la base de conocimientos no alcanza, pero aún falta definir cuáles y en qué condiciones.
 
 ---
 
@@ -54,7 +54,7 @@ Consulta → Procesamiento → Base de conocimientos → Respuesta
 | n8n | Coordinar las partes del proyecto y el flujo de información. |
 | Gemini | Interpretar las consultas y elaborar las respuestas. |
 | JSON | Estructurar e intercambiar los datos. |
-| Datos tabulares | Se contempla organizar información de estudiantes y cursos; la estructura y el almacenamiento están por definir. |
+| Datos tabulares | Organizar información de estudiantes y cursos; la estructura y el almacenamiento están por definir. |
 
 **Secuencia técnica anotada:** archivo de texto → Python → n8n → Gemini → Python → JSON.
 
@@ -78,8 +78,12 @@ La consulta de ubicaciones mediante una tabla queda fuera del alcance por ahora.
 |---|---|
 | **Pía** | Responsable principal de mantener esta bitácora. |
 | **Gonzalo** | Diseño del proyecto. |
-| **Micaela** | Organización del repositorio. |
+| **Micaela** | Organización y redacción del repositorio. |
 | **Todo el equipo** | Revisar la base de conocimientos y las preguntas actuales. |
+
+El trabajo se distribuye entre los integrantes para avanzar en distintas partes del proyecto. Se registran tanto las actividades individuales como las sesiones grupales.
+
+Los cambios y decisiones importantes deben compartirse con el resto del equipo para facilitar la integración y mantener la coherencia del proyecto. Los integrantes revisarán los avances de sus compañeros cuando sea necesario.
 
 ---
 
@@ -96,7 +100,7 @@ La consulta de ubicaciones mediante una tabla queda fuera del alcance por ahora.
 
 ## Hitos de desarrollo
 
-*Todos los hitos están pendientes de inicio en este registro.*
+Todos los hitos están pendientes de inicio en este registro.
 
 | Estado | Hito | Objetivo |
 |---|---|---|
@@ -109,16 +113,18 @@ La consulta de ubicaciones mediante una tabla queda fuera del alcance por ahora.
 
 ---
 
-## Pendientes por definir
+## Registro de trabajo
 
-- [ ] Precisar los canales incluidos en la primera versión.
-- [ ] Completar y validar las respuestas sobre carreras, cursos, edad mínima, fechas, disponibilidad de grupos y contacto administrativo.
-- [ ] Definir cuándo una respuesta no es suficientemente clara y corresponde derivar a una persona.
-- [ ] Especificar los recursos alternativos y el proceso para crear y asignar tickets.
-- [ ] Definir el formato y el lugar donde se guardarán los informes internos de incidentes.
-- [ ] Diseñar la estructura de datos para estudiantes y cursos. No incluir por ahora una tabla de ubicaciones.
-- [ ] Investigar el tratamiento de spam, preguntas falsas, mensajes incompletos o numerosos y consultas en otros idiomas.
-- [ ] Confirmar la disponibilidad de los martes.
+### Sesión del 8 de diciembre de 2026
+
+- **Participantes:** Micaela Vera.
+- **Propósito:** Redacción del documento `docs/diseno.md`.
+- **Cambios realizados:** Se completaron el problema, el alcance, el recorrido de una consulta y las decisiones de diseño.
+- **Decisiones:** Correspondientes a la tarea 0.
+- **Dificultades:** Hubo dificultad en el apartado de organización del trabajo.
+- **Uso de IA o ayuda externa:** Se consultó el material guía para los estados de procesamiento.
+- **Material descartado:** Se intentó usar IA para redactar la organización del trabajo, pero el resultado fue descartado por falta de información y utilidad.
+- **Próximos pasos:** Arreglar la bitácora y el README y preparar y verificar el entorno.
 
 ---
 
@@ -139,14 +145,25 @@ La consulta de ubicaciones mediante una tabla queda fuera del alcance por ahora.
 
 ### Resultado
 
-Los elementos básicos de la interfaz fueron realizados y generados:
-
 - Navegación superior con Inicio, Acerca de y Contacto.
 - Botón Consultar con cambio de color al pasar el cursor.
 - Campo de entrada con el marcador de posición “Ingresa tu consulta”.
 - Tarjeta con área de imagen y descripción.
 
-Esta autovalidación deja pendiente confirmar la adaptación visual en dispositivos móviles.
+La adaptación visual en dispositivos móviles requiere una comprobación final.
+
+---
+
+## Pendientes por definir
+
+- [ ] Precisar los canales incluidos en la primera versión.
+- [ ] Completar y validar las respuestas sobre carreras, cursos, edad mínima, fechas, disponibilidad de grupos y contacto administrativo.
+- [ ] Definir cuándo una respuesta no es suficientemente clara y corresponde derivar a una persona.
+- [ ] Especificar los recursos alternativos y el proceso para crear y asignar tickets.
+- [ ] Definir el formato y el lugar donde se guardarán los informes internos de incidentes.
+- [ ] Diseñar la estructura de datos para estudiantes y cursos. No incluir por ahora una tabla de ubicaciones.
+- [ ] Investigar el tratamiento de spam, preguntas falsas, mensajes incompletos o numerosos y consultas en otros idiomas.
+- [ ] Confirmar la disponibilidad de los martes.
 
 ---
 

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grupo Fénix</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <nav class="navbar" aria-label="Navegación principal">
+      <a href="#">Inicio</a>
+      <a href="#acerca">Acerca de</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+
+    <main class="container">
+      <h1>Grupo Fénix</h1>
+
+      <section class="controls" aria-label="Formulario de consulta">
+        <label for="consulta">Consulta</label>
+        <input id="consulta" type="text" placeholder="Ingresa tu consulta">
+        <button id="consultar" type="button">Consultar</button>
+        <p id="mensaje" role="status"></p>
+      </section>
+
+      <article class="card" id="acerca">
+        <div class="card-image" aria-label="Imagen de ejemplo">Imagen</div>
+        <h2>Asesoría y cursos</h2>
+        <p>Información básica sobre carreras, cursos y grupos disponibles.</p>
+      </article>
+
+      <section id="contacto">
+        <p>Contacto: área administrativa.</p>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

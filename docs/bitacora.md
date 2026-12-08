@@ -17,6 +17,8 @@ Repitan una entrada por sesión relevante.
 - Material generado que se corrigió o descartó y motivo:
 - Próximos pasos y responsables:
 
+---
+
 - Fecha y participantes: 8/12 Micaela Vera
 - Propósito de la sesión: Redacción del documento `diseno.md`
 - Cambios realizados y evidencia asociada: Problema y alcance, recorrido de una consulta y decisiones.

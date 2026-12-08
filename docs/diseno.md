@@ -14,40 +14,25 @@ Este prototipo no contempla la atención mediante WhatsApp, Telegram o correo el
 
 ---
 
-## Flujo previsto
+## Recorrido de una consulta
 
-```text
-Consulta → Procesamiento → Base de conocimientos → Respuesta
-                                      ↓
-                         Derivación a una persona
-```
+El procesamiento comienza cuando se ejecuta el programa de Python. Este identifica los archivos de consulta disponibles en la carpeta `inbox/`, obtiene el identificador a partir del nombre del archivo y prepara la información para enviarla a n8n.
 
-1. **Recibir** la consulta desde el chatbot. Telegram, correo electrónico y WhatsApp podrían agregarse más adelante, si hay tiempo.
-2. **Procesar** el mensaje con Python y JSON, organizando los datos de entrada y salida.
-3. **Separar** las preguntas cuando el mensaje contenga más de una.
-4. **Buscar y responder** usando la base de conocimientos y Gemini para elaborar una respuesta humanizada.
-5. **Incluir información relevante:** edad mínima de 16 años y, cuando corresponda, disponibilidad del grupo según la fecha o el grupo de interés.
-6. **Derivar si hace falta:** si no se encuentra una respuesta clara, facilitar el contacto administrativo o generar un ticket para un operador.
-7. **Registrar errores:** ante un error técnico, generar un documento interno que describa el incidente.
+n8n recibe los datos mediante un Webhook y coordina el flujo de procesamiento. Luego incorpora el contenido de la base de conocimientos al contexto de la solicitud enviada a Gemini.
 
-> **Importante:** está previsto consultar otros recursos si la base de conocimientos no alcanza, pero aún falta definir cuáles y en qué condiciones.
+Gemini analiza la consulta utilizando la información proporcionada y genera un resultado de acuerdo con el contrato establecido. Este resultado incluye el identificador de la consulta, su categoría, el estado de resolución, la respuesta o el motivo de revisión y las fuentes utilizadas.
+
+Finalmente, Python recibe el resultado, verifica su estructura y administra su persistencia en un archivo JSON. De esta manera, se conserva el historial de procesamiento y se evita volver a enviar consultas que ya fueron resueltas o marcadas para revisión.
+
+**Responsabilidades de los componentes:**
+
+- **Python:** lectura de archivos, identificación de consultas, comunicación con n8n, validación de resultados y persistencia en JSON.
+- **n8n:** recepción mediante Webhook y coordinación de las operaciones necesarias para procesar la consulta.
+- **Gemini:** interpretación de la consulta y elaboración de una respuesta basada en la información proporcionada.
+- **Base de conocimientos:** fuente de información institucional utilizada para fundamentar las respuestas.
+- **JSON:** almacenamiento del estado y los resultados de las consultas procesadas.
 
 ---
-
-## Tecnologías y componentes
-
-| Componente | Uso previsto |
-|---|---|
-| Archivo de texto | Fuente inicial para organizar la base de conocimientos. |
-| Python | Procesar las consultas y preparar los datos de entrada y salida. |
-| n8n | Coordinar las partes del proyecto y el flujo de información. |
-| Gemini | Interpretar las consultas y elaborar las respuestas. |
-| JSON | Estructurar e intercambiar los datos. |
-| Datos tabulares | Se contempla organizar información de estudiantes y cursos; la estructura y el almacenamiento están por definir. |
-
-**Secuencia técnica anotada:** archivo de texto → Python → n8n → Gemini → Python → JSON.
-
-La consulta de ubicaciones mediante una tabla queda fuera del alcance por ahora.
 
 ## Decisiones
 

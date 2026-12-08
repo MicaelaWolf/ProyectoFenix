@@ -36,7 +36,35 @@ Finalmente, Python recibe el resultado, verifica su estructura y administra su p
 
 ## Decisiones
 
-Justifiquen estado, clasificación, fundamentación, persistencia y errores. Registren alternativas consideradas.
+### Estados de procesamiento
+
+Se establecen tres estados posibles para distinguir los resultados del sistema:
+
+- `resolved`: la consulta puede responderse utilizando información explícita de la base de conocimientos y no requiere intervención humana.
+- `needs_review`: la consulta presenta ambigüedades, solicita información que no está disponible, contiene aspectos que no pueden resolverse o requiere una gestión administrativa.
+- `error`: ocurrió un problema técnico durante el procesamiento, por ejemplo, un fallo de comunicación o un resultado inválido.
+
+Esta separación permite distinguir entre una consulta que no puede resolverse por falta de información y un fallo técnico del sistema.
+
+### Respuestas fundamentadas
+
+Gemini debe utilizar únicamente la información proporcionada desde la base de conocimientos. Las respuestas resueltas deben incluir las fuentes que respaldan la información. Si no hay evidencia suficiente, el sistema debe derivar la consulta en lugar de completar los datos por su cuenta.
+
+### Consultas con varias preguntas
+
+Cuando una consulta contiene varias preguntas y alguna de sus partes necesita revisión, se deriva la consulta completa. Esta decisión evita entregar una respuesta parcial que pueda resultar confusa o incompleta.
+
+### Identificación y persistencia
+
+Cada consulta tiene un identificador obtenido del nombre del archivo de entrada. Este identificador se conserva durante todo el procesamiento para relacionar la consulta con su resultado.
+
+Los resultados se guardan en un archivo JSON. Las consultas con estado `resolved` o `needs_review` no se vuelven a procesar. Las consultas con estado `error` pueden intentarse nuevamente en una ejecución posterior, evitando reintentos ilimitados.
+
+### Manejo de errores
+
+Los errores técnicos se registran por separado de las decisiones funcionales de Gemini. Si el archivo de persistencia contiene información corrupta, el sistema debe informar el problema y evitar sobrescribirla silenciosamente.
+
+---
 
 ## Organización del trabajo
 

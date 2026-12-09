@@ -137,6 +137,35 @@ Todos los hitos están pendientes de inicio en este registro.
 - **Material descartado:** Se intentó usar IA para redactar la organización del trabajo, pero el resultado fue descartado por falta de información y utilidad.
 - **Próximos pasos:** Arreglar la bitácora y el README y preparar y verificar el entorno.
 
+- **Participantes:** Pía Silvera
+- **Propósito:** Bitácora y página web.
+- **Cambios realizados:** Creación de html, css y js.
+- **Decisiones:**
+- **Dificultades:**
+- **Uso de IA o ayuda externa:**
+- **Material descartado:**
+- **Próximos pasos:** Configurar n8n
+
+### Sesión del 9 de diciembre de 2026
+
+- **Participantes:** Gonzalo Vazquez
+- **Propósito:** Configuración del n8n.
+- **Cambios realizados:**
+- **Decisiones:**
+- **Dificultades:**
+- **Uso de IA o ayuda externa:**
+- **Material descartado:**
+- **Próximos pasos:** Configuración del `processor.py`.
+
+- **Participantes:** Micaela Vera.
+- **Propósito:** Programación de `processor.py`
+- **Cambios realizados:** Creación de 7 funciones y una octava para cordinar las anteriores.
+- **Decisiones:** Conectar `processor.py` con `config.json` y `http_client.py`. Añadir verificaciones para no tener preguntas en blanco.
+- **Dificultades:** Ninguna.
+- **Uso de IA o ayuda externa:** Comprobación con la IA para cumplir con la especificación tecnica del proyecto.
+- **Material descartado:** Mi propia respuesta fue insuficiente, por lo que me quedé con las correcciones de la IA en la función `validate_response()`.
+- **Próximos pasos:** Probar el programa junto a la conexión n8n.
+
 ---
 
 ## Autovalidación de la interfaz

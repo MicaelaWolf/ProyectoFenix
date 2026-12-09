@@ -1,5 +1,24 @@
 import json
 from pathlib import Path
+from http_client import call_n8n, WebhookError
+
+VALID_CATEGORIES = {
+    "institucion",
+    "cursos",
+    "inscripciones",
+    "horarios",
+    "calendario",
+    "certificaciones",
+    "fuera_de_alcance"
+}
+
+VALID_SOURCES = {
+    "institucion",
+    "cursos",
+    "inscripciones",
+    "calendario",
+    "certificaciones"
+}
 
 def load_config():
     """Carga la configuarición desde config.json."""
@@ -95,20 +114,139 @@ def save_state(state, state_file):
     # Reemplazar el archivo anterior cuando el temporal esté completo.
     temp_path.replace(path)
 
-if __name__ == "__main__":
-    config = load_config()
-    print("Configuración cargada correctamente.")
+def validate_response(response, query_id):
+    """Comprueba que la respuesta de n8n cumpla el contrato."""
+
+    required_fields = {
+        "id",
+        "category",
+        "status",
+        "answer",
+        "reason",
+        "sources"
+    }
+
+    if not isinstance(response, dict):
+        raise ValueError("La respuesta de n8n no es un objeto JSON.")
+
+    if set(response.keys()) != required_fields:
+        raise ValueError("La respuesta no contiene exactamente los seis campos requeridos.")
+
+    if response["id"] != query_id:
+        raise ValueError("El ID de la respuesta no coincide con la consulta.")
+
+    if response["category"] not in VALID_CATEGORIES:
+        raise ValueError("La categoría recibida no es válida.")
+
+    if response["status"] not in {"resolved", "needs_review"}:
+        raise ValueError("El estado recibido no es válido.")
+
+    if not isinstance(response["sources"], list):
+        raise ValueError("El campo sources debe ser una lista.")
+
+    if len(response["sources"]) != len(set(response["sources"])):
+        raise ValueError("El campo sources contiene elementos duplicados.")
+
+    if not all(source in VALID_SOURCES for source in response["sources"]):
+        raise ValueError("El campo sources contiene fuentes no permitidas.")
+
+    if response["status"] == "resolved":
+        if not isinstance(response["answer"], str) or not response["answer"].strip():
+            raise ValueError("Una respuesta resolved debe tener answer no vacío.")
+
+        if response["reason"] is not None:
+            raise ValueError("Una respuesta resolved debe tener reason en null.")
+
+        if not response["sources"]:
+            raise ValueError("Una respuesta resolved debe incluir al menos una fuente.")
+
+    if response["status"] == "needs_review":
+        if response["answer"] is not None:
+            raise ValueError("Una respuesta needs_review debe tener answer en null.")
+
+        if not isinstance(response["reason"], str) or not response["reason"].strip():
+            raise ValueError("Una respuesta needs_review debe tener reason no vacío.")
+
+    return True
+
+def process_query(query, webhook_url):
+    """Envía una consulta a n8n y valida su respuesta."""
+
+    if not verify_question(query["question"]):
+        raise ValueError("La pregunta está vacía o no es válida.")
+
+    payload = {
+        "id": query["id"],
+        "question": query["question"]
+    }
+
+    response = call_n8n(webhook_url, payload)
+
+    validate_response(response, query["id"])
+
+    return response
+
+def process_all_queries(config):
+    """Procesa todas las consultas pendientes de la carpeta inbox."""
 
     queries = read_queries(config["inbox_dir"])
-    print(f"Consultas encontradas: {len(queries)}")
-
     state = load_state(config["state_file"])
-    print(f"Consultas registradas anteriormente: {len(state)}")
+
+    print(f"\nConsultas encontradas: {len(queries)}")
 
     for query in queries:
-        is_valid = verify_question(query["question"])
+        query_id = query["id"]
 
-        if is_valid:
-            print(f"[VALIDA] {query['id']}: {query['question']}")
-        else:
-            print(f"[INVALIDA] {query['id']}: pregunta vacía")
+        # Evitar procesar consultas ya finalizadas.
+        previous = state.get(query_id, {})
+
+        if isinstance(previous, dict) and previous.get("status") in {
+            "resolved",
+            "needs_review"
+        }:
+            print(f"[OMITIDA] {query_id}: ya fue procesada.")
+            continue
+
+        # Verificar que la pregunta tenga contenido.
+        if not verify_question(query["question"]):
+            print(f"[INVALIDA] {query_id}: pregunta vacía.")
+            continue
+
+        try:
+            print(f"[PROCESANDO] {query_id}")
+
+            response = process_query(
+                query,
+                config["webhook_url"]
+            )
+
+            state[query_id] = response
+
+            print(f"[{response['status'].upper()}] {query_id}")
+
+        except Exception as error:
+            # Registrar el error técnico sin confundirlo con una respuesta funcional de n8n.
+            state[query_id] = {
+                "id": query_id,
+                "status": "error",
+                "reason": str(error)
+            }
+
+            print(f"[ERROR] {query_id}: {error}")
+
+        finally:
+            # Guardar después de cada consulta para no perder resultados.
+            save_state(state, config["state_file"])
+
+    print("\nProcesamiento finalizado.")
+
+if __name__ == "__main__":
+    try:
+        config = load_config()
+
+        print("Configuración cargada correctamente.")
+
+        process_all_queries(config)
+
+    except (FileNotFoundError, ValueError) as error:
+        print(f"Error de configuración o inicialización: {error}")

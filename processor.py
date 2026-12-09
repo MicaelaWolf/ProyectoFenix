@@ -49,13 +49,66 @@ def read_queries(inbox_dir):
 
     return queries
 
+def verify_question(question):
+    """Comprueba que la pregunta no esté vacía."""
+    if not isinstance(question, str):
+        return False
+
+    return bool(question.strip())
+
+def load_state(state_file):
+    """Carga los estados anteriores. Si no existe el archivo, devuelve {}."""
+    path = Path(state_file)
+
+    if not path.exists():
+        return {}
+
+    try:
+        with path.open("r", encoding="utf-8") as file:
+            state = json.load(file)
+
+        if not isinstance(state, dict):
+            raise ValueError(
+                "El archivo de estados debe contener un objeto JSON."
+            )
+
+        return state
+
+    except json.JSONDecodeError as error:
+        raise ValueError(
+            f"El archivo de estados está dañado: {error}"
+        )
+
+def save_state(state, state_file):
+    """Guarda los estados de forma segura."""
+    path = Path(state_file)
+
+    # Crear la carpeta si todavía no existe.
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Guardar primero en un archivo temporal.
+    temp_path = path.with_suffix(path.suffix + ".tmp")
+
+    with temp_path.open("w", encoding="utf-8") as file:
+        json.dump(state, file, indent=4, ensure_ascii=False)
+
+    # Reemplazar el archivo anterior cuando el temporal esté completo.
+    temp_path.replace(path)
+
 if __name__ == "__main__":
     config = load_config()
     print("Configuración cargada correctamente.")
 
     queries = read_queries(config["inbox_dir"])
-
     print(f"Consultas encontradas: {len(queries)}")
 
+    state = load_state(config["state_file"])
+    print(f"Consultas registradas anteriormente: {len(state)}")
+
     for query in queries:
-        print(query)
+        is_valid = verify_question(query["question"])
+
+        if is_valid:
+            print(f"[VALIDA] {query['id']}: {query['question']}")
+        else:
+            print(f"[INVALIDA] {query['id']}: pregunta vacía")

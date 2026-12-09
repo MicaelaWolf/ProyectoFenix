@@ -137,6 +137,7 @@ Todos los hitos están pendientes de inicio en este registro.
 - **Material descartado:** Se intentó usar IA para redactar la organización del trabajo, pero el resultado fue descartado por falta de información y utilidad.
 - **Próximos pasos:** Arreglar la bitácora y el README y preparar y verificar el entorno.
 
+
 - **Participantes:** Pía Silvera
 - **Propósito:** Bitácora y página web.
 - **Cambios realizados:** Creación de html, css y js.
@@ -156,6 +157,8 @@ Todos los hitos están pendientes de inicio en este registro.
 - **Uso de IA o ayuda externa:**
 - **Material descartado:**
 - **Próximos pasos:** Configuración del `processor.py`.
+
+
 
 - **Participantes:** Micaela Vera.
 - **Propósito:** Programación de `processor.py`

@@ -115,6 +115,17 @@ Todos los hitos están pendientes de inicio en este registro.
 
 ## Registro de trabajo
 
+### Sesión del 1 de diciembre de 2026
+
+- **Participantes:** Todo el equipo.
+- **Propósito:** Primera reunión.
+- **Cambios realizados:** Creación del repositorio, estructuración y comienzo de la documentación.
+- **Decisiones:** Reparto de tareas, horarios de reunión y objetivo del proyecto.
+- **Dificultades:** Ninguna.
+- **Uso de la IA o ayuda externa:** Consulta a los profesores sobre el diseño del proyecto.
+- **Material descartado:** Ninguno.
+- **Próximos pasos:** Terminar documentación y preparar la estructura del programa.
+
 ### Sesión del 8 de diciembre de 2026
 
 - **Participantes:** Micaela Vera.

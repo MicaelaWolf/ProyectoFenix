@@ -1,6 +1,6 @@
-# Widget meteorológico
+# Grupo Fénix
 
-Widget meteorológico básico con búsqueda de ciudades, datos simulados, cambio entre Celsius y Fahrenheit y pronóstico de cinco días.
+Sistema básico de gestión de consultas del proyecto.
 
 ## Documentación
 
@@ -8,6 +8,6 @@ Widget meteorológico básico con búsqueda de ciudades, datos simulados, cambio
 - [Diseño](docs/diseno.md)
 - [Pruebas](docs/pruebas.md)
 
-## Interfaz
+## Interfaz básica
 
-Abrir `index.html` en el navegador para ver el widget.
+Abrir `index.html` en el navegador para ver la primera maqueta de la interfaz.

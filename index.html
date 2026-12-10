@@ -3,36 +3,87 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grupo Fénix</title>
+    <meta
+      name="description"
+      content="Conoce Grupo Fénix y encuentra información sobre cursos y carreras."
+    >
+    <title>Grupo Fénix | Estamos para ayudarte</title>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <nav class="navbar" aria-label="Navegación principal">
-      <a href="#">Inicio</a>
-      <a href="#acerca">Acerca de</a>
-      <a href="#contacto">Contacto</a>
-    </nav>
+    <header class="site-header">
+      <nav class="navbar" aria-label="Navegación principal">
+        <a class="brand" href="#" aria-label="Grupo Fénix, inicio">
+          <span class="brand-mark" aria-hidden="true">F</span>
+          <span>Grupo <strong>Fénix</strong></span>
+        </a>
+        <div class="nav-links">
+          <a class="nav-link active" href="#">Inicio</a>
+          <a class="nav-link" href="#acerca">Acerca de</a>
+          <a class="nav-link" href="#contacto">Contacto</a>
+        </div>
+        <a class="header-cta" href="#consulta">Hacer una consulta <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
 
-    <main class="container">
-      <h1>Grupo Fénix</h1>
+    <main>
+      <section class="hero" id="consulta">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot"></span> Acompañándote en cada paso</p>
+          <h1>Tu próximo paso<br>empieza <span>con una pregunta.</span></h1>
+          <p class="hero-description">
+            Estamos para ayudarte a encontrar información sobre nuestros cursos,
+            carreras y grupos. ¿Qué te gustaría saber?
+          </p>
 
-      <section class="controls" aria-label="Formulario de consulta">
-        <label for="consulta">Consulta</label>
-        <input id="consulta" type="text" placeholder="Ingresa tu consulta">
-        <button id="consultar" type="button">Consultar</button>
-        <p id="mensaje" role="status"></p>
+          <form class="query-form" id="formulario-consulta">
+            <label class="sr-only" for="consulta-input">Escribe tu consulta</label>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input
+              id="consulta-input"
+              type="text"
+              placeholder="Ej.: ¿Qué cursos ofrecen?"
+              autocomplete="off"
+            >
+            <button id="consultar" type="submit">Consultar <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="form-hint" id="mensaje" role="status">Respuesta clara, cercana y a tu ritmo.</p>
+        </div>
+
+        <aside class="welcome-card" id="acerca">
+          <div class="card-art" aria-hidden="true">
+            <div class="art-sun"></div>
+            <div class="art-orbit orbit-one"></div>
+            <div class="art-orbit orbit-two"></div>
+            <div class="art-core">F</div>
+            <span class="art-star star-one">✳</span>
+            <span class="art-star star-two">✦</span>
+          </div>
+          <div class="card-content">
+            <p class="card-kicker">UN LUGAR PARA CRECER</p>
+            <h2>Aprender abre nuevos caminos.</h2>
+            <p>Descubre opciones pensadas para acompañar tus metas.</p>
+            <a href="#contacto" class="card-link">Conoce más <span aria-hidden="true">→</span></a>
+          </div>
+        </aside>
       </section>
 
-      <article class="card" id="acerca">
-        <div class="card-image" aria-label="Imagen de ejemplo">Imagen</div>
-        <h2>Asesoría y cursos</h2>
-        <p>Información básica sobre carreras, cursos y grupos disponibles.</p>
-      </article>
-
-      <section id="contacto">
-        <p>Contacto: área administrativa.</p>
+      <section class="bottom-note" id="contacto">
+        <div class="note-icon" aria-hidden="true">?</div>
+        <div>
+          <h2>¿No encuentras lo que buscas?</h2>
+          <p>El área administrativa puede orientarte y responder tus consultas.</p>
+        </div>
+        <a href="#consulta" class="contact-link">
+          Hacer una consulta <span aria-hidden="true">↗</span>
+        </a>
       </section>
     </main>
+
+    <footer class="site-footer">
+      <span>© 2026 Grupo Fénix</span>
+      <span>Educación para construir tu futuro.</span>
+    </footer>
 
     <script src="script.js"></script>
   </body>

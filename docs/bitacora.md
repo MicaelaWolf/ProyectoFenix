@@ -115,6 +115,17 @@ Todos los hitos están pendientes de inicio en este registro.
 
 ## Registro de trabajo
 
+### Sesión del 1 de diciembre de 2026
+
+- **Participantes:** Todo el equipo.
+- **Propósito:** Primera reunión.
+- **Cambios realizados:** Creación del repositorio, estructuración y comienzo de la documentación.
+- **Decisiones:** Reparto de tareas, horarios de reunión y objetivo del proyecto.
+- **Dificultades:** Ninguna.
+- **Uso de la IA o ayuda externa:** Consulta a los profesores sobre el diseño del proyecto.
+- **Material descartado:** Ninguno.
+- **Próximos pasos:** Terminar documentación y preparar la estructura del programa.
+
 ### Sesión del 8 de diciembre de 2026
 
 - **Participantes:** Micaela Vera.
@@ -125,6 +136,39 @@ Todos los hitos están pendientes de inicio en este registro.
 - **Uso de IA o ayuda externa:** Se consultó el material guía para los estados de procesamiento.
 - **Material descartado:** Se intentó usar IA para redactar la organización del trabajo, pero el resultado fue descartado por falta de información y utilidad.
 - **Próximos pasos:** Arreglar la bitácora y el README y preparar y verificar el entorno.
+
+---
+
+- **Participantes:** Pía Silvera
+- **Propósito:** Bitácora y página web.
+- **Cambios realizados:** Creación de html, css y js.
+- **Decisiones:**
+- **Dificultades:**
+- **Uso de IA o ayuda externa:**
+- **Material descartado:**
+- **Próximos pasos:** Configurar n8n
+
+### Sesión del 9 de diciembre de 2026
+
+- **Participantes:** Gonzalo Vazquez
+- **Propósito:** Configuración del n8n.
+- **Cambios realizados:**
+- **Decisiones:**
+- **Dificultades:**
+- **Uso de IA o ayuda externa:**
+- **Material descartado:**
+- **Próximos pasos:** Configuración del `processor.py`.
+
+---
+
+- **Participantes:** Micaela Vera.
+- **Propósito:** Programación de `processor.py`
+- **Cambios realizados:** Creación de 7 funciones y una octava para cordinar las anteriores.
+- **Decisiones:** Conectar `processor.py` con `config.json` y `http_client.py`. Añadir verificaciones para no tener preguntas en blanco.
+- **Dificultades:** Ninguna.
+- **Uso de IA o ayuda externa:** Comprobación con la IA para cumplir con la especificación tecnica del proyecto.
+- **Material descartado:** Mi propia respuesta fue insuficiente, por lo que me quedé con las correcciones de la IA en la función `validate_response()`.
+- **Próximos pasos:** Probar el programa junto a la conexión n8n.
 
 ---
 

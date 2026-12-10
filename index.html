@@ -3,34 +3,48 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grupo Fénix</title>
+    <title>Widget meteorológico</title>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <nav class="navbar" aria-label="Navegación principal">
-      <a href="#">Inicio</a>
-      <a href="#acerca">Acerca de</a>
-      <a href="#contacto">Contacto</a>
-    </nav>
+    <main class="weather-app">
+      <section class="weather-widget" aria-label="Widget meteorológico">
+        <header class="search-header">
+          <form id="search-form" class="search-form">
+            <label class="sr-only" for="city-search">Buscar ciudad</label>
+            <input id="city-search" type="search" placeholder="Buscar ciudad" autocomplete="off">
+            <button class="search-button" type="submit" aria-label="Buscar">Buscar</button>
+          </form>
+        </header>
 
-    <main class="container">
-      <h1>Grupo Fénix</h1>
+        <div id="loading" class="loading" role="status" hidden>
+          Cargando datos meteorológicos...
+        </div>
 
-      <section class="controls" aria-label="Formulario de consulta">
-        <label for="consulta">Consulta</label>
-        <input id="consulta" type="text" placeholder="Ingresa tu consulta">
-        <button id="consultar" type="button">Consultar</button>
-        <p id="mensaje" role="status"></p>
-      </section>
+        <div id="weather-content">
+          <section class="current-weather">
+            <div>
+              <p id="city-name" class="city-name">Montevideo</p>
+              <p id="weather-date" class="weather-date"></p>
+            </div>
 
-      <article class="card" id="acerca">
-        <div class="card-image" aria-label="Imagen de ejemplo">Imagen</div>
-        <h2>Asesoría y cursos</h2>
-        <p>Información básica sobre carreras, cursos y grupos disponibles.</p>
-      </article>
+            <div class="temperature-panel">
+              <span id="weather-icon" class="weather-icon" aria-label="Soleado">☀</span>
+              <div>
+                <p id="current-temperature" class="current-temperature">22 °C</p>
+                <p id="weather-condition" class="weather-condition">Soleado</p>
+              </div>
+              <button id="unit-toggle" class="unit-toggle" type="button" aria-label="Cambiar a Fahrenheit">
+                °C / °F
+              </button>
+            </div>
+          </section>
 
-      <section id="contacto">
-        <p>Contacto: área administrativa.</p>
+          <section aria-labelledby="forecast-title">
+            <h2 id="forecast-title" class="forecast-title">Pronóstico de 5 días</h2>
+            <div id="forecast" class="forecast"></div>
+          </section>
+        </div>
       </section>
     </main>
 

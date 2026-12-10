@@ -167,4 +167,29 @@ La adaptación visual en dispositivos móviles requiere una comprobación final.
 
 ---
 
+## Tarea 1: Widget meteorológico
+
+**Fecha:** 10 de diciembre de 2026
+
+### Trabajo realizado
+
+- [x] Se diseñó un widget meteorológico con búsqueda de ciudad.
+- [x] Se agregó la temperatura actual y su condición meteorológica.
+- [x] Se incluyó un icono junto a la temperatura.
+- [x] Se creó una fila adaptable con el pronóstico de cinco días.
+- [x] Se añadió un indicador de carga durante la búsqueda.
+- [x] Se implementó el cambio entre grados Celsius y Fahrenheit.
+- [x] Se utilizaron datos meteorológicos simulados en JavaScript.
+- [x] Se verificó que el diseño se adapta a distintos tamaños de pantalla.
+
+### Elementos generados
+
+- Campo de búsqueda de ciudad.
+- Temperatura, condición e icono meteorológico actuales.
+- Botón de cambio entre °C y °F.
+- Indicador de carga.
+- Tarjetas con las temperaturas máximas y mínimas de cinco días.
+
+---
+
 *La bitácora se actualizará conforme se tomen decisiones y avance cada hito.*

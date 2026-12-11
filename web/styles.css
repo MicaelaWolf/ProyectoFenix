@@ -596,14 +596,32 @@ a:focus-visible {
 
   .navbar {
     height: 70px;
+    gap: 8px;
+  }
+
+  .brand {
+    gap: 7px;
+    flex-shrink: 0;
+    font-size: 15px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 10px;
+    font-size: 18px;
   }
 
   .nav-links {
-    gap: 16px;
+    min-width: 0;
+    justify-content: flex-end;
+    gap: 8px;
   }
 
   .nav-link {
-    font-size: 12px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .header-cta {

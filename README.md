@@ -8,7 +8,7 @@ de conocimiento.
 | Ruta | Contenido |
 |---|---|
 | `app/` | Procesador Python y cliente HTTP para n8n |
-| `web/` | Interfaz web de demostración |
+| `web/` | Interfaz web conectada al procesador local |
 | `tests/` | Pruebas automatizadas del procesador |
 | `inbox/` | Consultas de entrada en archivos `.txt` |
 | `knowledge/` | Documentación que recibe el workflow |
@@ -39,7 +39,7 @@ En PowerShell, desde la raíz del proyecto, crea la configuración local:
 Copy-Item config.example.json config.json
 ```
 
-Cuando el workflow publicado devuelva el contrato esperado, ejecuta:
+Ejecuta el lote de consultas pendientes con:
 
 ```text
 python -m app.processor

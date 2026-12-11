@@ -3,8 +3,8 @@
 > **Bitácora del proyecto**  
 > Registro de objetivos, acuerdos, decisiones técnicas y avances del chatbot.
 
-**Última actualización:** 8 de diciembre de 2026  
-**Estado general:** En etapa de diseño y definición
+**Última actualización:** 11 de diciembre de 2026  
+**Estado general:** En etapa de integración y pruebas
 
 ---
 
@@ -169,6 +169,20 @@ Todos los hitos están pendientes de inicio en este registro.
 - **Uso de IA o ayuda externa:** Comprobación con la IA para cumplir con la especificación tecnica del proyecto.
 - **Material descartado:** Mi propia respuesta fue insuficiente, por lo que me quedé con las correcciones de la IA en la función `validate_response()`.
 - **Próximos pasos:** Probar el programa junto a la conexión n8n.
+
+---
+
+### Sesión del 11 de diciembre de 2026
+
+- **Participantes:** Equipo de Proyecto Fénix; completar los integrantes presentes.
+- **Propósito:** Integrar el procesador Python, el workflow de n8n y la interfaz web; ordenar el repositorio y probar el flujo.
+- **Cambios realizados:** Se organizó el código en `app/`, `web/` y `tests/`. Se conectó el formulario a un servidor Python local que reenvía consultas a n8n, valida la respuesta y muestra el texto, el estado y las fuentes. Se actualizaron el README y las notas de integración.
+- **Decisiones:** Mantener el Webhook detrás del procesador Python, escuchar solo en `127.0.0.1` y conservar el contrato de seis campos (`id`, `category`, `status`, `answer`, `reason`, `sources`). Las consultas enviadas desde la web se procesan inmediatamente; no se agregan al estado del lote de `inbox/`.
+- **Dificultades:** Al principio, n8n devolvía un formato distinto al esperado (`id`, `estado`, `respuesta`, `preguntas_sin_respuesta`), por lo que las respuestas no pasaban la validación. Se ajustó el workflow y se verificó que el Webhook devolviera el contrato requerido.
+- **Pruebas y resultados:** Una consulta directa de prueba al Webhook cumplió el contrato. La primera ejecución del lote clasificó las consultas 009, 010 y 011 como resueltas aunque faltaba información para confirmar disponibilidad futura o pagos en cuotas. Se añadió una política local que deriva esos casos completos y actualiza resultados ya guardados sin repetir llamadas a n8n. La suite automatizada quedó en 10/10 aprobadas; los 12 estados del lote coinciden con la política (8 `resolved`, 4 `needs_review`). Se verificaron los estados visuales con fixtures, una respuesta HTTP 502 simulada y la vista móvil a 320 y 390 px; se ajustó el encabezado para que la marca no se partiera en dos líneas. Las capturas y resultados se guardaron en `docs/imagenes_prueba/` y `docs/pruebas.md`. El equipo confirmó que una consulta real desde el navegador fue exitosa.
+- **Uso de IA o ayuda externa:** Se utilizó IA para ajustar el workflow de n8n, conectar el formulario con el procesador y preparar y ejecutar pruebas. Las respuestas y los formatos se verificaron contra el contrato del proyecto.
+- **Material descartado:** Se retiró el `workflow.json` vacío, que no contenía un workflow exportable; se agregó una nota para registrar la integración alojada en n8n Cloud.
+- **Próximos pasos:** Alinear las instrucciones del workflow Cloud con la política local, guardar una exportación versionada y registrar la evidencia de la consulta real del equipo desde el navegador.
 
 ---
 

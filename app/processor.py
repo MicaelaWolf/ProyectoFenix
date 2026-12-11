@@ -1,4 +1,5 @@
 import json
+import unicodedata
 from pathlib import Path
 from .http_client import call_n8n, WebhookError
 
@@ -185,6 +186,70 @@ def validate_response(response, query_id):
 
     return True
 
+def normalize_policy_text(text):
+    normalized = unicodedata.normalize("NFKD", text).casefold()
+    return "".join(character for character in normalized if not unicodedata.combining(character))
+
+def apply_review_policy(query, response):
+    """Deriva consultas si la respuesta admite que falta información necesaria."""
+    if response.get("status") != "resolved":
+        return response
+
+    answer_text = response.get("answer")
+    if not isinstance(answer_text, str):
+        return response
+
+    question = normalize_policy_text(query["question"])
+    answer = normalize_policy_text(answer_text)
+    missing_information = any(
+        phrase in answer
+        for phrase in (
+            "no hay informacion",
+            "no existe informacion",
+            "no publica informacion",
+            "no se publica informacion",
+            "no se ha publicado informacion",
+            "no hay fechas",
+            "no se ha anunciado",
+            "no se han anunciado",
+            "no estan confirmados",
+            "no esta confirmado",
+        )
+    )
+
+    if not missing_information:
+        return response
+
+    asks_about_installments = "cuota" in question
+    asks_about_in_person_availability = (
+        "presencial" in question
+        and any(
+            term in question
+            for term in ("habra", "planea", "ofrecer", "disponibilidad", "enero", "verano")
+        )
+    )
+
+    if asks_about_installments:
+        reason = (
+            "La documentación no informa si se puede pagar en cuotas. "
+            "Se deriva la consulta completa para revisión."
+        )
+    elif asks_about_in_person_availability:
+        reason = (
+            "La documentación no confirma la disponibilidad futura consultada; "
+            "la falta de información publicada no confirma que la actividad no vaya "
+            "a existir. Se deriva la consulta completa para revisión."
+        )
+    else:
+        return response
+
+    return {
+        **response,
+        "status": "needs_review",
+        "answer": None,
+        "reason": reason,
+    }
+
 def process_query(query, webhook_url, documentation):
     """Envía una consulta a n8n y valida su respuesta."""
 
@@ -201,7 +266,7 @@ def process_query(query, webhook_url, documentation):
 
     validate_response(response, query["id"])
 
-    return response
+    return apply_review_policy(query, response)
 
 def process_all_queries(config):
     """Procesa todas las consultas pendientes de la carpeta inbox."""
@@ -225,7 +290,13 @@ def process_all_queries(config):
             "resolved",
             "needs_review"
         }:
-            print(f"[OMITIDA] {query_id}: ya fue procesada.")
+            corrected = apply_review_policy(query, previous)
+            if corrected != previous:
+                state[query_id] = corrected
+                save_state(state, config["state_file"])
+                print(f"[NEEDS_REVIEW] {query_id}: política aplicada al resultado guardado.")
+            else:
+                print(f"[OMITIDA] {query_id}: ya fue procesada.")
             continue
 
         # Verificar que la pregunta tenga contenido.

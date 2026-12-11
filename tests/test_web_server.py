@@ -6,6 +6,7 @@ from http.server import ThreadingHTTPServer
 from urllib import error, request
 from unittest.mock import patch
 
+from app.http_client import WebhookError
 from app.web_server import FenixRequestHandler
 
 
@@ -78,6 +79,27 @@ class WebServerTests(unittest.TestCase):
 
         self.assertEqual(raised.exception.code, 400)
         self.assertFalse(process.called)
+
+    def test_returns_gateway_error_when_processor_fails(self):
+        payload = json.dumps({"question": "¿Qué cursos ofrecen?"}).encode("utf-8")
+        http_request = request.Request(
+            f"{self.base_url}/api/ask",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+
+        with patch(
+            "app.web_server.process_query",
+            side_effect=WebhookError("El Webhook devolvió HTTP 503"),
+        ):
+            with self.assertRaises(error.HTTPError) as raised:
+                request.urlopen(http_request)
+
+        self.assertEqual(raised.exception.code, 502)
+        body = json.loads(raised.exception.read().decode("utf-8"))
+        self.assertIn("respuesta válida", body["error"])
+        self.assertIn("HTTP 503", body["detail"])
 
 
 if __name__ == "__main__":

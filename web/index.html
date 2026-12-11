@@ -44,10 +44,35 @@
               type="text"
               placeholder="Ej.: ¿Qué cursos ofrecen?"
               autocomplete="off"
+              maxlength="1000"
+              required
             >
-            <button id="consultar" type="submit">Consultar <span aria-hidden="true">→</span></button>
+            <button id="consultar" type="submit">
+              <span id="consultar-texto">Consultar</span>
+              <span aria-hidden="true">→</span>
+            </button>
           </form>
-          <p class="form-hint" id="mensaje" role="status">Respuesta clara, cercana y a tu ritmo.</p>
+          <p class="form-hint" id="mensaje" role="status" aria-live="polite">
+            Escribe tu consulta y te responderemos con información del Centro Horizonte.
+          </p>
+          <section
+            class="answer-card"
+            id="respuesta"
+            aria-labelledby="respuesta-titulo"
+            aria-live="polite"
+            hidden
+          >
+            <div class="answer-meta">
+              <span id="respuesta-categoria"></span>
+              <span id="respuesta-estado"></span>
+            </div>
+            <h2 id="respuesta-titulo"></h2>
+            <p id="respuesta-texto"></p>
+            <div id="fuentes-contenedor" hidden>
+              <h3>Fuentes</h3>
+              <ul id="respuesta-fuentes"></ul>
+            </div>
+          </section>
         </div>
 
         <aside class="welcome-card" id="acerca">

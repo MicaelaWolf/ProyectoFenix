@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from http_client import call_n8n, WebhookError
+from .http_client import call_n8n, WebhookError
 
 VALID_CATEGORIES = {
     "institucion",
@@ -21,8 +21,9 @@ VALID_SOURCES = {
 }
 
 def load_config():
-    """Carga la configuarición desde config.json."""
-    config_path = Path("config.json")
+    """Carga config.json y resuelve sus rutas desde la raíz del proyecto."""
+    project_root = Path(__file__).resolve().parents[1]
+    config_path = project_root / "config.json"
 
     if not config_path.exists():
         raise FileNotFoundError(
@@ -33,13 +34,22 @@ def load_config():
     with config_path.open("r", encoding="utf-8") as file:
         config = json.load(file)
 
-    required_fields = ["webhook_url", "inbox_dir", "state_file"]
+    required_fields = [
+        "webhook_url",
+        "inbox_dir",
+        "state_file",
+        "knowledge_file"
+    ]
 
     for field in required_fields:
         if field not in config:
             raise ValueError(
                 f"Falta el campo `{field}` en config.json"
             )
+
+    for field in ("inbox_dir", "state_file", "knowledge_file"):
+        path = Path(config[field])
+        config[field] = str(path if path.is_absolute() else project_root / path)
 
     return config
 
@@ -135,14 +145,20 @@ def validate_response(response, query_id):
     if response["id"] != query_id:
         raise ValueError("El ID de la respuesta no coincide con la consulta.")
 
-    if response["category"] not in VALID_CATEGORIES:
+    if not isinstance(response["category"], str) or response["category"] not in VALID_CATEGORIES:
         raise ValueError("La categoría recibida no es válida.")
 
-    if response["status"] not in {"resolved", "needs_review"}:
+    if not isinstance(response["status"], str) or response["status"] not in {
+        "resolved",
+        "needs_review"
+    }:
         raise ValueError("El estado recibido no es válido.")
 
     if not isinstance(response["sources"], list):
         raise ValueError("El campo sources debe ser una lista.")
+
+    if not all(isinstance(source, str) for source in response["sources"]):
+        raise ValueError("El campo sources solo puede contener texto.")
 
     if len(response["sources"]) != len(set(response["sources"])):
         raise ValueError("El campo sources contiene elementos duplicados.")
@@ -169,7 +185,7 @@ def validate_response(response, query_id):
 
     return True
 
-def process_query(query, webhook_url):
+def process_query(query, webhook_url, documentation):
     """Envía una consulta a n8n y valida su respuesta."""
 
     if not verify_question(query["question"]):
@@ -177,7 +193,8 @@ def process_query(query, webhook_url):
 
     payload = {
         "id": query["id"],
-        "question": query["question"]
+        "consulta": query["question"],
+        "documentacion": documentation
     }
 
     response = call_n8n(webhook_url, payload)
@@ -191,6 +208,10 @@ def process_all_queries(config):
 
     queries = read_queries(config["inbox_dir"])
     state = load_state(config["state_file"])
+    documentation = Path(config["knowledge_file"]).read_text(encoding="utf-8")
+
+    if not documentation.strip():
+        raise ValueError("El archivo de documentación está vacío.")
 
     print(f"\nConsultas encontradas: {len(queries)}")
 
@@ -217,14 +238,15 @@ def process_all_queries(config):
 
             response = process_query(
                 query,
-                config["webhook_url"]
+                config["webhook_url"],
+                documentation
             )
 
             state[query_id] = response
 
             print(f"[{response['status'].upper()}] {query_id}")
 
-        except Exception as error:
+        except (WebhookError, ValueError) as error:
             # Registrar el error técnico sin confundirlo con una respuesta funcional de n8n.
             state[query_id] = {
                 "id": query_id,

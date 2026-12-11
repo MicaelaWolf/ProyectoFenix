@@ -16,7 +16,7 @@ Este prototipo no contempla la atención mediante WhatsApp, Telegram o correo el
 
 ## Recorrido de una consulta
 
-El procesamiento comienza cuando se ejecuta el programa de Python. Este identifica los archivos de consulta disponibles en la carpeta `inbox/`, obtiene el identificador a partir del nombre del archivo y prepara la información para enviarla a n8n.
+El procesamiento comienza cuando se ejecuta el programa de Python. Este identifica los archivos de consulta disponibles en la carpeta `inbox/`, obtiene el identificador a partir del nombre del archivo y prepara la información para enviarla a n8n. La solicitud HTTP `POST` contiene `id`, `consulta` y el texto completo de `knowledge/knowledge_base.md` en `documentacion`.
 
 n8n recibe los datos mediante un Webhook y coordina el flujo de procesamiento. Luego incorpora el contenido de la base de conocimientos al contexto de la solicitud enviada a Gemini.
 

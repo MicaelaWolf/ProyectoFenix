@@ -1,0 +1,6 @@
+{
+  "webhook_url": "https://mariapiafenix.app.n8n.cloud/webhook/centro-horizonte-consulta",
+  "inbox_dir": "inbox",
+  "state_file": "data/state.json",
+  "knowledge_file": "knowledge/knowledge_base.md"
+}

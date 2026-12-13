@@ -301,7 +301,15 @@ def process_all_queries(config):
 
         # Verificar que la pregunta tenga contenido.
         if not verify_question(query["question"]):
-            print(f"[INVALIDA] {query_id}: pregunta vacía.")
+            state[query_id] = {
+                "id": query_id,
+                "status": "error",
+                "reason": "La pregunta está vacía o no es válida."
+            }
+
+            save_state(state, config["state_file"])
+
+            print(f"[ERROR] {query_id}: pregunta vacía.")
             continue
 
         try:

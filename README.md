@@ -68,9 +68,9 @@ Desde la carpeta principal del proyecto:
 python -m app.processor
 ```
 
-El procesador lee los archivos .txt de inbox/, utiliza el nombre de cada archivo como identificador y envía las consultas al Webhook de n8n.
+El procesador lee los archivos `.txt` de `inbox/`, utiliza el nombre de cada archivo como identificador y envía las consultas al Webhook de n8n.
 
-Los resultados se guardan en el [registro](data/state.json).
+Los resultados se guardan en el `data/state.json`.
 
 ### Ejecutar la interfaz web
 

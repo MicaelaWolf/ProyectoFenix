@@ -52,7 +52,7 @@ Gemini debe utilizar únicamente la información proporcionada desde la base de 
 
 ### Consultas con varias preguntas
 
-Cuando una consulta contiene varias preguntas y alguna de sus partes necesita revisión, se deriva la consulta completa. Esta decisión evita entregar una respuesta parcial que pueda resultar confusa o incompleta.
+Cuando una consulta contiene varias preguntas y alguna de sus partes necesita revisión, se deriva la consulta completa. Esta decisión evita entregar una respuesta parcial que pueda resultar confusa o incompleta. (`needs_review`)
 
 ### Identificación y persistencia
 
@@ -62,10 +62,14 @@ Los resultados se guardan en un archivo JSON. Las consultas con estado `resolved
 
 ### Manejo de errores
 
-Los errores técnicos se registran por separado de las decisiones funcionales de Gemini. Si el archivo de persistencia contiene información corrupta, el sistema debe informar el problema y evitar sobrescribirla silenciosamente.
+Los errores técnicos se registran por separado de las decisiones funcionales de Gemini. Si el archivo de persistencia contiene información corrupta, el sistema debe informar el problema y evitar sobrescribirla silenciosamente. (`error`)
 
 ---
 
 ## Organización del trabajo
 
-Relacionen actividades, responsabilidades y revisión entre integrantes.
+| Responsable | Tarea |
+|---|---|
+| **Pía** | Bitacora, pruebas y diseño web |
+| **Gonzalo** | Configurar n8n |
+| **Micaela** | Estructura del repositorio, diseño y programación. |

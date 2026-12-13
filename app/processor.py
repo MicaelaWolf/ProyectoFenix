@@ -102,6 +102,43 @@ def load_state(state_file):
                 "El archivo de estados debe contener un objeto JSON."
             )
 
+        # Validar cada registro individual.
+        for query_id, entry in state.items():
+
+            if not isinstance(query_id, str) or not query_id.strip():
+                raise ValueError("El archivo de estados contiene un ID inválido.")
+
+            if not isinstance(entry, dict):
+                raise ValueError(
+                    f"El registro de {query_id} debe ser un objeto JSON."
+                )
+
+            if entry.get("id") != query_id:
+                raise ValueError(
+                    f"El ID del registro {query_id} no coincide."
+                )
+
+            status = entry.get("status")
+
+            if status in {"resolved", "needs_review"}:
+                validate_response(entry, query_id)
+
+            elif status == "error":
+                if set(entry.keys()) != {"id", "status", "reason"}:
+                    raise ValueError(
+                        f"El registro de error de {query_id} tiene campos incorrectos."
+                    )
+
+                if not isinstance(entry["reason"], str) or not entry["reason"].strip():
+                    raise ValueError(
+                        f"El registro de error de {query_id} no tiene un motivo válido."
+                    )
+
+            else:
+                raise ValueError(
+                    f"El registro de {query_id} tiene un estado desconocido."
+                )
+
         return state
 
     except json.JSONDecodeError as error:

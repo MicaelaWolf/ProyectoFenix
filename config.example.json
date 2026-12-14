@@ -1,5 +1,5 @@
 {
-  "webhook_url": "https://mariapiafenix.app.n8n.cloud/webhook/centro-horizonte-consulta",
+  "webhook_url": "http://127.0.0.1:5678/webhook/centro-horizonte-consulta",
   "inbox_dir": "inbox",
   "state_file": "data/state.json",
   "knowledge_file": "knowledge/knowledge_base.md"

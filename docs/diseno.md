@@ -2,92 +2,86 @@
 
 ## Problema y alcance
 
-El proyecto Grupo Fénix busca desarrollar un prototipo de chatbot capaz de responder consultas relacionadas con el Centro Horizonte, una institución educativa ficticia. El sistema está pensado para atender preguntas de posibles alumnos, estudiantes actuales y personas interesadas en conocer su oferta educativa.
+El Centro Horizonte recibe consultas sobre cursos, horarios, inscripciones,
+constancias y contacto administrativo. El prototipo responde automáticamente
+cuando hay respaldo explícito en `knowledge/knowledge_base.md` y deriva a revisión
+humana las consultas ambiguas, incompletas o sin información suficiente.
 
-El prototipo recibe consultas mediante archivos de texto `.txt` almacenados en la carpeta `inbox/`. Cada consulta se procesa utilizando Python, n8n y un modelo de inteligencia artificial de Gemini. Para elaborar las respuestas, el sistema utiliza exclusivamente la información disponible en `knowledge/knowledge_base.md`.
-
-El alcance incluye consultas sobre información institucional, cursos, inscripciones, horarios, calendario y certificaciones. También contempla la identificación de preguntas ambiguas, información no disponible y solicitudes que requieren intervención humana.
-
-El sistema no debe inventar datos ni presentar información no documentada como si fuera verdadera. Cuando no dispone de información suficiente para responder o la consulta requiere una gestión administrativa, debe marcarla para revisión.
-
-Este prototipo no contempla la atención mediante WhatsApp, Telegram o correo electrónico, la gestión de inscripciones reales, el almacenamiento en bases de datos externas ni la realización automática de trámites administrativos.
-
----
+El sistema acepta consultas por archivos `.txt` en `inbox/` y por una interfaz web
+local. No contempla WhatsApp, Telegram, bases de datos externas ni trámites reales
+de inscripción.
 
 ## Recorrido de una consulta
 
-El procesamiento comienza cuando se ejecuta el programa de Python. Este identifica los archivos de consulta disponibles en la carpeta `inbox/`, obtiene el identificador a partir del nombre del archivo y prepara la información para enviarla a n8n. La solicitud HTTP `POST` contiene `id`, `consulta` y el texto completo de `knowledge/knowledge_base.md` en `documentacion`.
+1. Python lee los archivos de `inbox/`, usa el nombre sin extensión como `id` y
+   carga la base Markdown. El servidor web recibe consultas en `POST /api/ask`.
+2. Python envía al Webhook un JSON con `id`, `consulta` y `documentacion`.
+3. n8n prepara el contexto y solicita a Gemini una respuesta conforme al contrato.
+4. Python valida el resultado, aplica una comprobación final de derivación y
+   guarda el resultado del lote en `data/state.json`.
 
-n8n recibe los datos mediante un Webhook y coordina el flujo de procesamiento. Luego incorpora el contenido de la base de conocimientos al contexto de la solicitud enviada a Gemini.
+## Responsabilidades
 
-Gemini analiza la consulta utilizando la información proporcionada y genera un resultado de acuerdo con el contrato establecido. Este resultado incluye el identificador de la consulta, su categoría, el estado de resolución, la respuesta o el motivo de revisión y las fuentes utilizadas.
+- **Python (`app/`):** lectura de archivos, comunicación HTTP, validación del
+  contrato, persistencia del lote y servidor web local.
+- **n8n (`n8n/workflow.json`):** recepción del Webhook, lectura/preparación del
+  contexto y coordinación de Gemini.
+- **Gemini:** clasificación y redacción basadas en la documentación recibida.
+- **Base de conocimientos:** fuente institucional sintética para fundamentar
+  respuestas y fuentes.
+- **JSON:** formato de intercambio y persistencia de los resultados del lote.
 
-Finalmente, Python recibe el resultado, verifica su estructura y administra su persistencia en un archivo JSON. De esta manera, se conserva el historial de procesamiento y se evita volver a enviar consultas que ya fueron resueltas o marcadas para revisión.
+## Decisiones técnicas y alternativas
 
-**Responsabilidades de los componentes:**
-
-- **Python:** lectura de archivos, identificación de consultas, comunicación con n8n, validación de resultados y persistencia en JSON.
-- **n8n:** recepción mediante Webhook y coordinación de las operaciones necesarias para procesar la consulta.
-- **Gemini:** interpretación de la consulta y elaboración de una respuesta basada en la información proporcionada.
-- **Base de conocimientos:** fuente de información institucional utilizada para fundamentar las respuestas.
-- **JSON:** almacenamiento del estado y los resultados de las consultas procesadas.
-
----
-
-## Decisiones y fundamentos
-
-Las siguientes decisiones describen la implementación actual y sus motivos. Los
-trade-offs se documentan a partir de la arquitectura construida; no implican que
-todas las alternativas se hayan evaluado formalmente al inicio del proyecto.
-
-| Decisión | Alternativa considerada | Fundamento y límite |
+| Decisión | Alternativa | Fundamento y límite |
 |---|---|---|
-| Mantener Python entre la web y n8n | Llamar a n8n directamente desde el navegador | Python centraliza el identificador, la documentación y la validación del contrato. La web consume `/api/ask` y no depende del formato interno del workflow. Esto requiere que el servidor local esté encendido. |
-| Guardar los resultados del lote en JSON | Incorporar una base de datos externa | El archivo se inspecciona y reproduce con facilidad para este prototipo y evita añadir un servicio de datos. No está pensado para concurrencia ni para operación multiusuario. |
-| Separar `error` de `needs_review` | Usar un único estado de fallo | La falta de información requiere revisión humana; un fallo HTTP o una respuesta inválida es un problema técnico que puede reintentarse. Separarlos evita confundir ambos casos. |
-| Aplicar en Python una comprobación final de derivación | Confiar únicamente en las instrucciones de Gemini en n8n | La comprobación local corrige respuestas `resolved` que admiten falta de información sobre cuotas o disponibilidad presencial futura. Es una protección acotada para los casos observados, no reemplaza la política del workflow ni cubre todas las formas de expresar incertidumbre. |
+| Mantener Python entre la web y n8n | Llamar a n8n directamente desde el navegador | Python centraliza el ID, la documentación y la validación. La interfaz solo usa `/api/ask`; necesita que el servidor local esté encendido. |
+| Usar un archivo JSON para el estado | Incorporar una base de datos | Es inspeccionable y suficiente para el prototipo; no está diseñado para alta concurrencia o uso multiusuario. |
+| Separar `error` de `needs_review` | Un único estado de fallo | La falta de información requiere revisión; los fallos HTTP o de formato son técnicos y pueden reintentarse. |
+| Aplicar una verificación local además del prompt de Gemini | Confiar exclusivamente en el prompt del workflow | `apply_review_policy()` protege los casos observados de cuotas y disponibilidad presencial futura. Es una regla acotada y no sustituye la política completa del workflow. |
+| Pasar la documentación en la solicitud al Webhook | Leerla únicamente desde el disco del contenedor n8n | Python verifica que el archivo exista y no esté vacío y usa el mismo contenido para el lote y la web. El contenedor local también monta `knowledge/` como solo lectura. |
 
-### Estados de procesamiento
+## Estados y políticas
 
-Se establecen tres estados posibles para distinguir los resultados del sistema:
+- `resolved`: todas las partes se responden con hechos explícitos y no requieren
+  una gestión humana indicada en la documentación.
+- `needs_review`: falta información, hay ambigüedad, una parte no puede resolverse
+  o se requiere intervención humana. En consultas múltiples se deriva el conjunto
+  completo.
+- `error`: fallo técnico registrado por Python; no es una clasificación funcional
+  de Gemini.
 
-- `resolved`: la consulta puede responderse utilizando información explícita de la base de conocimientos y no requiere intervención humana.
-- `needs_review`: la consulta presenta ambigüedades, solicita información que no está disponible, contiene aspectos que no pueden resolverse o requiere una gestión administrativa.
-- `error`: ocurrió un problema técnico durante el procesamiento, por ejemplo, un fallo de comunicación o un resultado inválido.
+Gemini debe utilizar únicamente la base de conocimientos. Las respuestas resueltas
+incluyen las fuentes que respaldan sus afirmaciones. La ausencia de información
+publicada sobre disponibilidad futura no confirma que una actividad no vaya a
+existir y debe llevar a revisión.
 
-Esta separación permite distinguir entre una consulta que no puede resolverse por falta de información y un fallo técnico del sistema.
+Los registros `resolved` y `needs_review` no se vuelven a enviar. Los registros
+`error` pueden reintentarse en una ejecución posterior, sin ciclos ilimitados. Un
+JSON de estado corrupto debe generar un error visible sin sobrescribirse.
 
-### Respuestas fundamentadas
+## Uso responsable de IA
 
-Gemini debe utilizar únicamente la información proporcionada desde la base de conocimientos. Las respuestas resueltas deben incluir las fuentes que respaldan la información. Si no hay evidencia suficiente, el sistema debe derivar la consulta en lugar de completar los datos por su cuenta.
+La información institucional y las consultas de prueba son sintéticas. La
+documentación se usa como contexto; no se entrenó ni ajustó un modelo con datos del
+proyecto. Las respuestas se contrastan con sus fuentes y la política de derivación.
 
-### Consultas con varias preguntas
+El Webhook de producción y Gemini requieren conexión externa. La clave de Gemini
+se configura en las credenciales de n8n y no debe guardarse en el repositorio ni
+en capturas. El servidor web escucha solo en `127.0.0.1`. Para un uso con personas
+reales se necesitarían reglas de anonimización y retención de datos.
 
-Cuando una consulta contiene varias preguntas y alguna de sus partes necesita revisión, se deriva la consulta completa. Esta decisión evita entregar una respuesta parcial que pueda resultar confusa o incompleta.
+## Riesgos y mejoras pendientes
 
-### Identificación y persistencia
-
-Cada consulta tiene un identificador obtenido del nombre del archivo de entrada. Este identificador se conserva durante todo el procesamiento para relacionar la consulta con su resultado.
-
-Los resultados se guardan en un archivo JSON. Las consultas con estado `resolved` o `needs_review` no se vuelven a procesar. Las consultas con estado `error` pueden intentarse nuevamente en una ejecución posterior, evitando reintentos ilimitados.
-
-### Manejo de errores
-
-Los errores técnicos se registran por separado de las decisiones funcionales de Gemini. Si el archivo de persistencia contiene información corrupta, el sistema debe informar el problema y evitar sobrescribirla silenciosamente.
-
----
+- La regla local de Python detecta frases específicas sobre cuotas y disponibilidad;
+  otras formas de expresar incertidumbre dependen del prompt y deben probarse.
+- `needs_review` se guarda, pero todavía no genera un ticket ni una notificación
+  automática.
+- Las consultas enviadas desde la web son inmediatas y no se agregan al estado del
+  lote.
 
 ## Organización del trabajo
 
-La distribución registrada hasta el momento es:
-
-| Integrante | Actividades registradas |
-|---|---|
-| **Pía Silvera** | Bitácora y página web; coordinación de ajustes y pruebas del borrador de n8n. |
-| **Gonzalo Vázquez** | Diseño del proyecto y configuración inicial de n8n. |
-| **Micaela Vera** | Documentación y programación del procesador Python. |
-| **Todo el equipo** | Revisión de la base de conocimientos, resultados y preparación de la defensa. |
-
-Las responsabilidades reflejan las actividades anotadas en la bitácora; no
-sustituyen la revisión individual del trabajo ni la coordinación que deberá
-demostrar el equipo en la defensa.
+Las actividades registradas se distribuyen entre Pía (bitácora, web y pruebas
+visuales), Gonzalo (n8n y Gemini) y Micaela (repositorio, procesador y pruebas
+automatizadas). El equipo revisa los resultados y prepara la defensa.

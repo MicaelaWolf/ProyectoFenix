@@ -1,65 +1,85 @@
-# Grupo Fénix
+### Grupo Fénix
 
-Prototipo educativo para responder consultas usando Python, n8n, Gemini y una base
-de conocimiento.
+Prototipo de asistente para responder consultas sobre el **Centro Horizonte** usando Python, n8n, Gemini y una base de conocimientos institucional.
 
-## Estructura
+#### Integrantes
+* Pía Silvera
+* Gonzalo Vazquez
+* Micaela Vera
 
-| Ruta | Contenido |
-|---|---|
-| `app/` | Procesador Python y cliente HTTP para n8n |
-| `web/` | Interfaz web conectada al procesador local |
-| `tests/` | Pruebas automatizadas del procesador |
-| `inbox/` | Consultas de entrada en archivos `.txt` |
-| `knowledge/` | Documentación que recibe el workflow |
-| `data/` | Estado local de consultas procesadas |
-| `docs/` | Diseño, bitácora y pruebas del proyecto |
-| `n8n/` | Notas de integración y futura exportación del workflow |
-| `presentacion/` | Material de presentación |
+#### Cómo funciona
+El sistema lee consultas en archivos `.txt` desde `inbox/` (o desde una página web local), las envía a un flujo de n8n conectado con Gemini y genera respuestas usando únicamente la información de `knowledge/knowledge_base.md`.
 
-## Ejecutar la web conectada
+Antes de guardar cada resultado en `data/state.json`, Python revisa que la respuesta tenga los seis campos esperados y verifica si corresponde derivarla a revisión humana (`needs_review`). Las consultas que ya quedaron resueltas o derivadas no se vuelven a enviar en ejecuciones siguientes.
 
-Primero crea `config.json` a partir de `config.example.json` si aún no existe. Luego,
-desde la raíz del proyecto, inicia el servidor del procesador:
+Para ver la arquitectura, las decisiones técnicas y el análisis de uso responsable de IA, revisar [Diseño del sistema](docs/diseno.md).
 
-```text
-python -m app.web_server
-```
+#### Requisitos
+* Python 3.11 o superior.
+* Docker y Docker Compose (para levantar n8n local).
+* Conexión a Internet y una API key gratuita de Google Gemini configurada dentro de n8n.
 
-Abre `http://127.0.0.1:8000` y envía una consulta. La web llama al endpoint local
-`/api/ask`; Python agrega el identificador y la documentación, consulta el Webhook
-de n8n, valida su respuesta y la devuelve a la página. El servidor escucha solo en
-la computadora local. Deténlo con `Ctrl+C`.
+#### Preparación del entorno
 
-## Procesar consultas con n8n
+##### 1. Clonar el repositorio
 
-En PowerShell, desde la raíz del proyecto, crea la configuración local:
+    git clone https://github.com/MicaelaWolf/ProyectoFenix.git
+    cd ProyectoFenix
 
-```powershell
-Copy-Item config.example.json config.json
-```
+##### 2. Configurar Python
+Copiar el archivo de configuración de ejemplo (en UTF-8 sin BOM):
 
-Ejecuta el lote de consultas pendientes con:
+    Copy-Item config.example.json config.json
 
-```text
-python -m app.processor
-```
+Comprobar que `config.json` apunte a `http://127.0.0.1:5678/webhook/centro-horizonte-consulta`.
+##### 3. Levantar n8n e importar el flujo
+Iniciar el contenedor con [compose.yaml](compose.yaml):
 
-El procesador envía un `POST` con `id`, `consulta` y `documentacion`. Los resultados y errores de las consultas de `inbox/` se guardan en `data/state.json`;
-las consultas con error pueden reintentarse en una ejecución posterior. Las preguntas
-enviadas desde la web se procesan inmediatamente y no se agregan al estado del lote.
-Consulta [n8n/README.md](n8n/README.md) para el contrato del Webhook.
+    docker compose up -d --wait
 
-## Pruebas
+La carpeta `knowledge/` queda montada en `/files/knowledge` como solo lectura. Luego entrar a `http://127.0.0.1:5678`, crear la cuenta local, importar [n8n/workflow.json](n8n/workflow.json), cargar la credencial de Google Gemini y activar el flujo.
 
-Las pruebas usan respuestas simuladas y no llaman a Gemini:
+#### Ejecución
 
-```text
-python -m unittest discover -s tests -v
-```
+##### Procesar las consultas de inbox/
 
-## Documentación
+    python -m app.processor
 
-- [Diseño](docs/diseno.md)
-- [Bitácora](docs/bitacora.md)
-- [Registro de pruebas](docs/pruebas.md)
+Lee los archivos `.txt` de `inbox/`, usa el nombre de cada archivo como identificador y guarda los resultados en `data/state.json`. Si alguna consulta falla por red o cuota de API, queda como `error` y se vuelve a intentar en la próxima ejecución.
+
+##### Abrir la interfaz web local
+
+    python -m app.web_server
+
+Ingresar a `http://127.0.0.1:8000` (solo accesible desde la misma máquina; se detiene con `Ctrl+C`). Las consultas hechas desde la web se responden en el momento y no modifican `data/state.json`.
+
+#### Pruebas
+
+    python -m unittest discover -s tests -v
+
+Las pruebas unitarias simulan las respuestas de n8n sin gastar cuota de Gemini. El detalle de todas las pruebas está en [Registro de pruebas](docs/pruebas.md).
+
+#### Estructura del proyecto
+| Carpeta / Archivo | Función |
+| --- | --- |
+| `app/` | Procesador (`processor.py`), cliente HTTP (`http_client.py`) y servidor web (`web_server.py`). |
+| `web/` | Interfaz web local (`index.html`, `styles.css`, `app.js`). |
+| `tests/` | Pruebas unitarias con `unittest`. |
+| `inbox/` | Consultas de entrada en texto plano (`.txt`). |
+| `knowledge/` | Documentación institucional (`knowledge_base.md`). |
+| `data/` | Archivo local con los resultados del lote (`state.json`). |
+| `docs/` | Diseño, bitácora, registro de pruebas y capturas de pantalla. |
+| `n8n/` | Exportación del flujo (`workflow.json`) y guía de conexión. |
+| `presentacion/` | Esquema de exposición y pasos para la demo. |
+
+#### Limitaciones conocidas
+* Solo responde con datos presentes en `knowledge/knowledge_base.md`; no busca información externa.
+* Las consultas ambiguas, incompletas o sobre temas no publicados se derivan (`needs_review`).
+* La interfaz web no guarda historial ni crea tickets automáticos para administración.
+* Depende de que n8n esté activo y de la cuota disponible en Gemini.
+
+#### Documentación
+* [Diseño del sistema](docs/diseno.md)
+* [Registro de pruebas](docs/pruebas.md)
+* [Bitácora](docs/bitacora.md)
+* [Presentación](presentacion/README.md)

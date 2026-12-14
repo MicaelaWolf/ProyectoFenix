@@ -1,0 +1,165 @@
+{
+  "name": "Centro Horizonte - Gestion de Consultas",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "centro-horizonte-consulta",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f1000001-0000-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "centro-horizonte-consulta"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/files/knowledge/knowledge_base.md",
+        "options": {}
+      },
+      "id": "f1000001-0000-4000-8000-000000000002",
+      "name": "Leer Base de Conocimiento",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "id": "f1000001-0000-4000-8000-000000000003",
+      "name": "Extraer Texto",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=ID de la consulta: {{ ($('Webhook').item.json.body ? $('Webhook').item.json.body :$('Webhook').item.json).id }}\nConsulta del usuario: {{ ($('Webhook').item.json.body ? $('Webhook').item.json.body : $('Webhook').item.json).consulta ? ($('Webhook').item.json.body ? $('Webhook').item.json.body :$('Webhook').item.json).consulta : ($('Webhook').item.json.body ? $('Webhook').item.json.body : $('Webhook').item.json).question }}\n\n=== BASE DE CONOCIMIENTO INSTITUCIONAL ===\n{{$json.data ? $json.data : ($('Webhook').item.json.body ? $('Webhook').item.json.body :$('Webhook').item.json).documentacion }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Eres el asistente de triaje documental del Centro Horizonte. Tu única tarea es analizar la consulta del usuario utilizando EXCLUSIVAMENTE la Base de Conocimiento Institucional provista y devolver ÚNICAMENTE un objeto JSON válido, sin texto adicional, sin saludos y sin bloques de código markdown.\n\nPOLÍTICA ESTRICTA DE CLASIFICACIÓN Y DERIVACIÓN:\n1. Usa status \"resolved\" ÚNICAMENTE cuando TODAS las partes relevantes de la consulta puedan responderse con información explícita del documento y no requieran gestión humana.\n2. Usa status \"needs_review\" cuando ocurra CUALQUIERA de estas situaciones:\n   a) Falta información publicada sobre algún aspecto preguntado (por ejemplo: pagos en cuotas, fechas de inscripción no publicadas, cursos presenciales de verano o fechas de enero de 2027).\n   b) La consulta es ambigua (por ejemplo: pregunta cuánto dura \"el curso\" sin especificar cuál de los tres cursos).\n   c) La consulta contiene varias preguntas y al menos UNA de sus partes no puede responderse con respaldo documental o requiere revisión: en ese caso DERIVA LA CONSULTA COMPLETA (status \"needs_review\", answer: null) y explica qué falta en \"reason\". Nunca devuelvas \"resolved\" para respuestas parciales.\n   d) El tema está fuera de alcance o la documentación indica atención humana/manual (convenios empresariales, contrataciones especiales, excepciones administrativas sobre constancias).\n3. DISTINCIÓN CRÍTICA — NEGACIÓN EXPLÍCITA vs. AUSENCIA DE INFORMACIÓN:\n   - Una NEGACIÓN EXPLÍCITA del documento (ej.: \"no tiene una sede de atención al público\", \"no equivale a un título universitario\", \"no ofrece certificación internacional\") SÍ permite devolver status \"resolved\" si responde la consulta completa.\n   - La AUSENCIA DE INFORMACIÓN (\"no publica información\", \"no hay información publicada\", \"no hay horarios confirmados\", \"no hay fechas anunciadas\") NO permite afirmar que algo no existe ni que no existirá en el futuro. Ante consultas sobre oferta presencial futura o pagos en cuotas, DEBES devolver status \"needs_review\" (NUNCA \"resolved\").\n\nCONTRATO JSON OBLIGATORIO (EXACTAMENTE estas 6 claves, sin claves adicionales):\n- \"id\": cadena de texto idéntica al ID recibido.\n- \"category\": exactamente uno de estos 7 valores: \"institucion\", \"cursos\", \"inscripciones\", \"horarios\", \"calendario\", \"certificaciones\" o \"fuera_de_alcance\". Si hay varios temas, elige la categoría principal.\n- \"status\": \"resolved\" o \"needs_review\".\n- \"answer\": texto claro, conciso y fundamentado únicamente en el documento si status es \"resolved\"; null si status es \"needs_review\".\n- \"reason\": null si status es \"resolved\"; explicación clara y específica del motivo de derivación si status es \"needs_review\".\n- \"sources\": lista sin duplicados usando SOLO estos 5 identificadores válidos: \"institucion\", \"cursos\", \"inscripciones\", \"calendario\", \"certificaciones\". (NUNCA uses \"horarios\" ni \"fuera_de_alcance\" dentro de sources). Si status es \"resolved\", debe incluir al menos una fuente. Si es \"needs_review\", incluye las fuentes que justifican la derivación (puede ser [] solo si está fuera de alcance)."
+            }
+          ]
+        }
+      },
+      "id": "f1000001-0000-4000-8000-000000000004",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [920, 300]
+    },
+    {
+      "parameters": {
+        "modelName": "gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "f1000001-0000-4000-8000-000000000005",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [920, 520]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawWebhook = $('Webhook').first().json;\nconst webhookPayload = rawWebhook.body ? rawWebhook.body : rawWebhook;\nconst rawText = String($input.first().json.text ? $input.first().json.text : '').trim();\n\nconst cleaned = rawText\n  .replace(/^```json\\s*/i, '')\n  .replace(/^```\\s*/i, '')\n  .replace(/```\\s*$/i, '')\n  .trim();\n\nconst start = cleaned.indexOf('{');\nconst end = cleaned.lastIndexOf('}');\nconst jsonSlice = start !== -1 && end !== -1 ? cleaned.slice(start, end + 1) : cleaned;\nconst parsed = JSON.parse(jsonSlice);\n\nconst validCategories = new Set([\n  'institucion',\n  'cursos',\n  'inscripciones',\n  'horarios',\n  'calendario',\n  'certificaciones',\n  'fuera_de_alcance'\n]);\n\nconst validSources = new Set([\n  'institucion',\n  'cursos',\n  'inscripciones',\n  'calendario',\n  'certificaciones'\n]);\n\nconst category = validCategories.has(parsed.category)\n  ? parsed.category\n  : 'fuera_de_alcance';\n\nconst cleanSources = Array.isArray(parsed.sources)\n  ? [...new Set(parsed.sources.filter((s) => typeof s === 'string' && validSources.has(s)))]\n  : [];\n\nlet status = parsed.status === 'resolved' ? 'resolved' : 'needs_review';\nlet answer = typeof parsed.answer === 'string' && parsed.answer.trim() ? parsed.answer.trim() : null;\nlet reason = typeof parsed.reason === 'string' && parsed.reason.trim() ? parsed.reason.trim() : null;\n\nif (status === 'resolved' && !answer) {\n  status = 'needs_review';\n  answer = null;\n}\nif (status === 'resolved' && cleanSources.length === 0) {\n  status = 'needs_review';\n  answer = null;\n}\nif (status === 'needs_review' && !reason) {\n  reason = 'La consulta requiere revisión humana por falta de información explícita en la documentación.';\n}\n\nreturn [\n  {\n    json: {\n      id: String(webhookPayload.id),\n      category,\n      status,\n      answer: status === 'resolved' ? answer : null,\n      reason: status === 'needs_review' ? reason : null,\n      sources: cleanSources\n    }\n  }\n];"
+      },
+      "id": "f1000001-0000-4000-8000-000000000006",
+      "name": "Normalizar JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1260, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "f1000001-0000-4000-8000-000000000007",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1480, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Leer Base de Conocimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Base de Conocimiento": {
+      "main": [
+        [
+          {
+            "node": "Extraer Texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer Texto": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Normalizar JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar JSON": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

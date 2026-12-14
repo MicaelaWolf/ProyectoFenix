@@ -3,8 +3,8 @@
 Esta carpeta contiene la exportación versionada del workflow de **Proyecto Fénix** en [workflow.json](workflow.json), listo para ejecutarse localmente mediante Docker (`compose.yaml`) o importarse en n8n Cloud.
 
 #### Integración
-* **URL local (Docker):** `http://127.0.0.1:5678/webhook/centro-horizonte-consulta`
-* **URL de referencia (n8n Cloud):** `https://mariapiafenix.app.n8n.cloud/webhook/centro-horizonte-consulta`
+* **URL local (Docker):** `[http://127.0.0.1:5678/webhook/centro-horizonte-consulta](http://127.0.0.1:5678/webhook/centro-horizonte-consulta)`
+* **URL de referencia (n8n Cloud):** `[https://mariapiafenix.app.n8n.cloud/webhook/centro-horizonte-consulta](https://mariapiafenix.app.n8n.cloud/webhook/centro-horizonte-consulta)`
 * **Método:** `POST`
 * **Entrada esperada:** objeto JSON con `id`, `consulta` y `documentacion`.
 * **Salida requerida:** objeto JSON directo con exactamente seis claves: `id`, `category`, `status`, `answer`, `reason` y `sources`.

@@ -13,7 +13,7 @@ El sistema garantiza que ninguna consulta sin respaldo documental sea respondida
 3. **Uso responsable de IA y contrato de salida (1.5 min):** Contrato JSON de seis campos (`id`, `category`, `status`, `answer`, `reason`, `sources`), separación entre `needs_review` y `error`, y doble capa de control (prompt en `n8n/workflow.json` + política local en `app/processor.py`).
 4. **Demostración en vivo (2 min):**
    * **Suite unitaria:** `python -m unittest discover -s tests -v` (10/10 aprobadas).
-   * **Consulta resuelta y persistencia:** `python -m app.processor` y consulta en la web (`http://127.0.0.1:8000`) mostrando respuesta fundamentada con fuentes.
+   * **Consulta resuelta y persistencia:** `python -m app.processor` y consulta en la web (`[http://127.0.0.1:8000](http://127.0.0.1:8000)`) mostrando respuesta fundamentada con fuentes.
    * **Derivación a revisión:** consulta sobre modalidad presencial en enero o pago en cuotas (`needs_review`).
    * **Fallo técnico y recuperación:** fallo de conexión con n8n registrado como `error` (o HTTP 502 en web) y recuperación posterior.
 5. **Aprendizajes y próximos pasos (1 min):** Validación de contratos JSON, manejo recuperable de errores y sincronización entre código y documentación.

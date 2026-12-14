@@ -31,7 +31,7 @@ Las capturas de la carpeta [imagenes_prueba](imagenes_prueba/) se tomaron en el 
 
 El estado esperado se evaluó según la política del proyecto: si una parte depende de información no publicada, disponibilidad futura o aclaración humana, la consulta completa debe quedar `needs_review`.
 
-| ID | Tema | Estado esperado | Estado observado | Fuentes observadas | Resultado |
+| ID | Tema | Estado esperado | Estado final local | Fuentes observadas | Resultado |
 |---|---|---|---|---|---|
 | `consulta_001` | Requisitos previos para Programación Inicial | `resolved` | `resolved` | `cursos` | Aprobada |
 | `consulta_002` | Días y horario de Programación Inicial | `resolved` | `resolved` | `calendario` | Aprobada |
@@ -47,7 +47,46 @@ El estado esperado se evaluó según la política del proyecto: si una parte dep
 | `consulta_012` | Duración de “el curso”, sin especificar cuál | `needs_review` | `needs_review` | `cursos` | Aprobada |
 | **Total** |  | **8 `resolved`, 4 `needs_review`** | **8 `resolved`, 4 `needs_review`** |  | **12/12 estados coinciden** |
 
-La regla local deriva consultas sobre disponibilidad presencial futura y pago en cuotas cuando la respuesta indica que falta información. En consultas múltiples deriva el mensaje completo, mantiene las fuentes y deja `answer` en `null`. El resultado refleja el estado final del procesador; no es una tasa general de exactitud de Gemini.
+La tabla muestra el estado final local después de que Python aplicó la regla a los
+resultados guardados de 009, 010 y 011. **No representa una nueva ejecución de las
+12 consultas contra el borrador o la versión publicada de n8n.** La regla deriva
+consultas sobre disponibilidad presencial futura y pago en cuotas cuando la
+respuesta indica que falta información. En consultas múltiples deriva el mensaje
+completo, mantiene las fuentes y deja `answer` en `null`. Estos resultados no son
+una tasa general de exactitud de Gemini.
+
+## Pruebas reportadas en el borrador de n8n
+
+Antes de ejecutar estas pruebas se especificaron los estados esperados. Según el
+resultado compartido desde la IA de n8n, se usó la documentación real y los cinco
+casos devolvieron el contrato de seis campos con el mismo `id` recibido:
+
+| Caso | Esperado | Resultado reportado | Observación |
+|---|---|---|---|
+| Inscripción y posible oferta presencial futura | `needs_review` | `needs_review` | Derivó el mensaje completo aunque la edad sí tenía respuesta. |
+| Inscripción y pago en cuotas sin información publicada | `needs_review` | `needs_review` | La respuesta fue null y el motivo indicó la información faltante. |
+| Cursos presenciales en enero sin disponibilidad confirmada | `needs_review` | `needs_review` | Conservó las fuentes declaradas por el modelo. |
+| Duración de un curso no especificado | `needs_review` | `needs_review` | Caso ambiguo. |
+| Requisitos previos de Programación Inicial | `resolved` | `resolved` | Respuesta respaldada por `cursos`; `reason` fue null. |
+
+Estos son resultados informados desde el borrador, no una repetición del lote
+público. Cuatro casos repiten escenarios del conjunto público; el positivo también
+corresponde a una consulta ya cubierta por ese lote. Solo se compartió el enlace de
+la ejecución 36 para el positivo; los resultados restantes no tienen referencias
+de ejecución o capturas guardadas en el repositorio, así que no pueden reproducirse
+independientemente desde esta evidencia.
+
+### Tres casos adicionales propuestos — pendientes de ejecutar
+
+Estos casos no forman parte de las 12 consultas públicas. Los resultados esperados
+se dejan definidos antes de su futura ejecución; todavía no son resultados de
+prueba.
+
+| ID de prueba | Consulta | Estado esperado | Fuente esperada | Resultado |
+|---|---|---|---|---|
+| `extra_001` | ¿Qué necesito para comenzar Programación Inicial? | `resolved` | `cursos` | Pendiente |
+| `extra_002` | Si completo el 80 % de las actividades y el proyecto final, ¿qué constancia recibo y cuándo la envían? | `resolved` | `certificaciones` | Pendiente |
+| `extra_003` | ¿Inscribirme garantiza un lugar en el curso? | `resolved` | `inscripciones` | Pendiente |
 
 ## Pruebas de interfaz y evidencias
 
@@ -71,5 +110,8 @@ Antes de ajustar la salida de n8n, las 12 respuestas usaban un esquema distinto 
 
 ## Limitaciones y acciones
 
-- Alinear las instrucciones del workflow de n8n con la política local y guardar una exportación versionada; el flujo Cloud no se modificó desde el repositorio.
+- Repetir el conjunto público completo contra la versión acordada del workflow y guardar entrada, salida, fecha e identificador de ejecución por caso.
+- Ejecutar tres casos adicionales que no dupliquen las 12 consultas públicas, definiendo y registrando sus resultados esperados antes de enviarlos a n8n.
+- Probar la rama de error técnico HTTP 500, si se autoriza esa prueba; hasta ahora está configurada pero no probada.
+- Guardar una exportación versionada del workflow de n8n. El borrador Cloud no está disponible como archivo en este repositorio y no se publicó desde esta sesión.
 - Registrar la versión del modelo y adjuntar la evidencia de la prueba real realizada por el equipo desde el navegador.

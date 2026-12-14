@@ -34,7 +34,18 @@ Finalmente, Python recibe el resultado, verifica su estructura y administra su p
 
 ---
 
-## Decisiones
+## Decisiones y fundamentos
+
+Las siguientes decisiones describen la implementación actual y sus motivos. Los
+trade-offs se documentan a partir de la arquitectura construida; no implican que
+todas las alternativas se hayan evaluado formalmente al inicio del proyecto.
+
+| Decisión | Alternativa considerada | Fundamento y límite |
+|---|---|---|
+| Mantener Python entre la web y n8n | Llamar a n8n directamente desde el navegador | Python centraliza el identificador, la documentación y la validación del contrato. La web consume `/api/ask` y no depende del formato interno del workflow. Esto requiere que el servidor local esté encendido. |
+| Guardar los resultados del lote en JSON | Incorporar una base de datos externa | El archivo se inspecciona y reproduce con facilidad para este prototipo y evita añadir un servicio de datos. No está pensado para concurrencia ni para operación multiusuario. |
+| Separar `error` de `needs_review` | Usar un único estado de fallo | La falta de información requiere revisión humana; un fallo HTTP o una respuesta inválida es un problema técnico que puede reintentarse. Separarlos evita confundir ambos casos. |
+| Aplicar en Python una comprobación final de derivación | Confiar únicamente en las instrucciones de Gemini en n8n | La comprobación local corrige respuestas `resolved` que admiten falta de información sobre cuotas o disponibilidad presencial futura. Es una protección acotada para los casos observados, no reemplaza la política del workflow ni cubre todas las formas de expresar incertidumbre. |
 
 ### Estados de procesamiento
 
@@ -68,4 +79,15 @@ Los errores técnicos se registran por separado de las decisiones funcionales de
 
 ## Organización del trabajo
 
-Relacionen actividades, responsabilidades y revisión entre integrantes.
+La distribución registrada hasta el momento es:
+
+| Integrante | Actividades registradas |
+|---|---|
+| **Pía Silvera** | Bitácora y página web; coordinación de ajustes y pruebas del borrador de n8n. |
+| **Gonzalo Vázquez** | Diseño del proyecto y configuración inicial de n8n. |
+| **Micaela Vera** | Documentación y programación del procesador Python. |
+| **Todo el equipo** | Revisión de la base de conocimientos, resultados y preparación de la defensa. |
+
+Las responsabilidades reflejan las actividades anotadas en la bitácora; no
+sustituyen la revisión individual del trabajo ni la coordinación que deberá
+demostrar el equipo en la defensa.

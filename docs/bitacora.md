@@ -3,7 +3,7 @@
 > **Bitácora del proyecto**  
 > Registro de objetivos, acuerdos, decisiones técnicas y avances del chatbot.
 
-**Última actualización:** 11 de diciembre de 2026  
+**Última actualización:** 14 de diciembre de 2026  
 **Estado general:** En etapa de integración y pruebas
 
 ---
@@ -100,16 +100,21 @@ Los cambios y decisiones importantes deben compartirse con el resto del equipo p
 
 ## Hitos de desarrollo
 
-Todos los hitos están pendientes de inicio en este registro.
+Estado según la evidencia registrada al 14 de diciembre de 2026:
 
 | Estado | Hito | Objetivo |
 |---|---|---|
-| Pendiente | **1. Diseñar** | Definir el alcance, los usuarios, las consultas y el flujo de atención. |
-| Pendiente | **2. Preparar** | Organizar la base de conocimientos, los datos y el repositorio. |
-| Pendiente | **3. Construir** | Implementar el procesamiento y los componentes del chatbot. |
-| Pendiente | **4. Integrar** | Conectar las tecnologías y los canales incluidos en el alcance. |
-| Pendiente | **5. Probar** | Validar consultas normales, múltiples, incompletas, ambiguas, spam y en otros idiomas; revisar derivaciones e incidentes. |
+| Completado | **1. Diseñar** | Definir el alcance, los usuarios, las consultas y el flujo de atención. |
+| Completado | **2. Preparar** | Organizar la base de conocimientos, los datos y el repositorio. |
+| Completado | **3. Construir** | Implementar el procesamiento y los componentes del chatbot. |
+| En curso | **4. Integrar** | Conectar las tecnologías y los canales incluidos en el alcance. |
+| En curso | **5. Probar** | Validar consultas normales, múltiples, incompletas, ambiguas, spam y en otros idiomas; revisar derivaciones e incidentes. |
 | Pendiente | **6. Entregar** | Documentar el funcionamiento y presentar la solución. |
+
+La integración inicial y la aplicación local están implementadas. La actualización
+reciente del workflow de n8n sigue registrada como borrador; no hay una exportación
+versionada ni evidencia de que se haya publicado. Las pruebas tampoco cubren aún
+todos los escenarios de la consigna.
 
 ---
 
@@ -183,6 +188,23 @@ Todos los hitos están pendientes de inicio en este registro.
 - **Uso de IA o ayuda externa:** Se utilizó IA para ajustar el workflow de n8n, conectar el formulario con el procesador y preparar y ejecutar pruebas. Las respuestas y los formatos se verificaron contra el contrato del proyecto.
 - **Material descartado:** Se retiró el `workflow.json` vacío, que no contenía un workflow exportable; se agregó una nota para registrar la integración alojada en n8n Cloud.
 - **Próximos pasos:** Alinear las instrucciones del workflow Cloud con la política local, guardar una exportación versionada y registrar la evidencia de la consulta real del equipo desde el navegador.
+
+### Aporte individual de Pía Silvera — 11 de diciembre de 2026
+
+- **Propósito:** Ajustar y verificar el workflow de n8n para que responda con información respaldada y derive las consultas que no puede resolver con certeza.
+- **Trabajo realizado:** Pía pidió a la IA de n8n que revisara el workflow existente sin cambiar el Webhook ni publicar los cambios. La IA actualizó las instrucciones del nodo **Responder con Gemini** y dejó el nodo **Devolver error** como error técnico HTTP 500, separado de las derivaciones funcionales.
+- **Criterios acordados:** Usar `resolved` solo cuando todas las partes de la consulta tengan respaldo en la documentación; derivar el mensaje completo si alguna parte no puede confirmarse; no asumir disponibilidad presencial futura ni pagos en cuotas; y derivar preguntas ambiguas.
+- **Pruebas realizadas con la documentación real:** Se probaron cuatro consultas que debían dar `needs_review` (oferta presencial futura, cuotas, cursos presenciales en enero y curso no especificado) y una consulta positiva sobre requisitos previos de Programación Inicial, que devolvió `resolved`. En las cinco respuestas se verificó el contrato de seis campos y la conservación del identificador.
+- **Estado y limitaciones:** Los cambios quedaron como borrador y no se publicaron. La rama de error HTTP 500 se configuró, pero no se probó. Pía decidió detener las pruebas adicionales.
+- **Próximo paso:** Revisar el borrador y decidir si publicarlo; antes de activarlo, tener presente que la rama de error quedó sin validar.
+
+### Revisión de evidencias frente a la rúbrica — 14 de diciembre de 2026
+
+- **Participantes:** Pía Silvera, con asistencia de IA para revisar y actualizar la documentación.
+- **Propósito:** Contrastar el proyecto con los criterios de evaluación y dejar diferenciados los avances demostrados y los pendientes.
+- **Cambios realizados:** Se documentaron fundamentos y trade-offs de decisiones técnicas en `docs/diseno.md`, se actualizaron los estados de los hitos, se registraron los cinco resultados reportados desde el borrador de n8n y se definieron tres casos adicionales con resultados esperados aún pendientes de ejecución. También se aclaró que el conjunto público no se repitió contra el borrador.
+- **Validación local:** La suite automatizada pasó 10/10 pruebas; se comprobaron nueve enlaces locales de evidencias y no faltó ninguno. No se hicieron llamadas a n8n ni se publicó el workflow.
+- **Pendientes:** Repetir los 12 casos en una versión acordada del workflow, ejecutar los tres casos adicionales, validar la rama HTTP 500 y guardar la exportación versionada. Pía preparará la presentación por separado.
 
 ---
 

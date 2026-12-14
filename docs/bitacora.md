@@ -1,140 +1,51 @@
-### Grupo Fénix
-**Bitácora del proyecto**  
-Registro de objetivos, acuerdos, decisiones técnicas y avances del chatbot.  
+### Grupo Fénix — Bitácora del proyecto
 **Última actualización:** 14 de diciembre de 2026  
-**Estado general:** Finalizado — integración, pruebas y documentación completadas
+**Estado:** Entregable completo (código, flujo n8n, pruebas y documentación)
 
----
+#### Qué construimos
+Armamos un prototipo para responder consultas de estudiantes e interesados del **Centro Horizonte** apoyándonos en `knowledge/knowledge_base.md`. El flujo conecta una entrada por archivos `.txt` (y una interfaz web local) con Python, n8n y Gemini, guardando cada resultado en `data/state.json`.
 
-#### ¿Qué construimos?
-Un prototipo de chatbot conectado a una **base de conocimientos** (`knowledge/knowledge_base.md`) para responder de forma clara y fundamentada las consultas de posibles alumnos, estudiantes actuales y personas interesadas en el **Centro Horizonte**.
+    Consulta (.txt o Web) -> Python (validación) -> Webhook n8n -> Gemini
+                                                                      |
+               data/state.json <- Control de política y estado <------+
 
-##### Ejemplos de consultas atendidas
-* ¿Cómo contacto al área administrativa?
-* ¿Habrá cursos presenciales en enero? *(Derivada a revisión por falta de confirmación oficial).*
-* ¿Qué cursos y requisitos ofrecen?
-* ¿Hay disponibilidad o modalidad presencial futura? *(Derivada a revisión).*
-* ¿Se puede pagar en cuotas? *(Derivada a revisión).*
-
----
-
-#### Flujo implementado
-
-    Consulta (.txt o Web) → Procesador Python → Webhook n8n → Gemini + Base de conocimientos
-                                                                           ↓
-                            Persistencia (data/state.json) ← Validación y política local
-
-1. Recibir la consulta desde archivos `.txt` en `inbox/` (lotes) o desde la interfaz web local (`[http://127.0.0.1:8000](http://127.0.0.1:8000)`).
-2. Preparar el payload JSON (`id`, `consulta`, `documentacion`) y enviarlo por `HTTP POST` al Webhook de n8n.
-3. Evaluar la consulta con Gemini utilizando exclusivamente el contenido de `knowledge/knowledge_base.md`.
-4. Validar en Python el contrato de seis campos (`id`, `category`, `status`, `answer`, `reason`, `sources`) y aplicar la política local de derivación.
-5. Registrar en `data/state.json` el estado final (`resolved`, `needs_review` o `error`).
-
----
-
-#### Tecnologías y componentes
-| Componente | Uso implementado |
+#### Reparto de tareas y disponibilidad
+| Integrante | Rol en el proyecto |
 | --- | --- |
-| Markdown (`knowledge_base.md`) | Base de conocimientos institucional estructurada por secciones. |
-| Python (`app/`) | Procesamiento de consultas, cliente HTTP, validación de contrato, política local y servidor web. |
-| n8n (`n8n/workflow.json`) | Orquestación del Webhook y conexión con la API de Google Gemini. |
-| Gemini | Interpretación de consultas y generación de respuestas estructuradas en JSON. |
-| JSON (`data/state.json`) | Persistencia de estados y resultados del lote de consultas. |
-| HTML / CSS / JS (`web/`) | Interfaz web local para consultas interactivas en tiempo real. |
+| **Pía Silvera** | Seguimiento de bitácora, diseño HTML/CSS/JS de la interfaz y pruebas de pantalla. |
+| **Gonzalo Vazquez** | Configuración de n8n, credenciales de Gemini, pruebas de webhook y exportación JSON. |
+| **Micaela Vera** | Organización del repositorio, procesador en Python, servidor web y suite `unittest`. |
 
----
+* **Horarios de reunión acordados:** lunes y jueves de 10:00 a 11:30; coordinación por mensajes los martes.
 
-#### Responsabilidades
-| Responsable | Tarea |
-| --- | --- |
-| **Pía Silvera** | Mantenimiento de la bitácora, diseño de interfaz web y ejecución de pruebas visuales. |
-| **Gonzalo Vazquez** | Configuración, ajuste de prompts y exportación del workflow en n8n. |
-| **Micaela Vera** | Organización del repositorio, redacción técnica y programación del núcleo en Python y tests. |
-| **Todo el equipo** | Revisión de la base de conocimientos, validación del lote de 12 consultas y pruebas integrales. |
-
----
-
-#### Disponibilidad para reuniones
-| Día / horario | Disponibilidad acordada |
-| --- | --- |
-| Lunes y jueves, 10:00–11:30 | Disponible |
-| Martes | Coordinación asincrónica / reuniones puntuales de integración |
-| Miércoles, viernes y sábado | No disponible |
-| 13:00–16:00 | No disponible |
-
----
-
-#### Hitos de desarrollo
-| Estado | Hito | Objetivo |
+#### Avance por hitos
+| Hito | Estado | Resumen |
 | --- | --- | --- |
-| Completado | **1. Diseñar** | Definir alcance, usuarios, consultas y flujo de atención (`docs/diseno.md`). |
-| Completado | **2. Preparar** | Organizar base de conocimientos, consultas de `inbox/` y estructura del repositorio. |
-| Completado | **3. Construir** | Implementar procesador Python, validación, interfaz web y workflow en n8n. |
-| Completado | **4. Integrar** | Conectar Python, n8n y Gemini cumpliendo el contrato JSON de seis campos. |
-| Completado | **5. Probar** | Validar suite unitaria (10/10), lote público (12/12), casos adicionales, persistencia e interfaz. |
-| Completado | **6. Entregar** | Documentar resultados, versionar el workflow y preparar la presentación final. |
+| 1. Diseñar | Hecho | Definimos alcance, recorrido de datos y política de estados en `docs/diseno.md`. |
+| 2. Preparar | Hecho | Verificamos Python, Docker Compose, montaje de `knowledge_base.md` y carpetas base. |
+| 3. Construir | Hecho | Programamos `processor.py`, `web_server.py`, la interfaz en `web/` y el flujo en n8n. |
+| 4. Integrar | Hecho | Conectamos Python con n8n respetando el JSON de seis campos. |
+| 5. Probar | Hecho | Corrimos 10 tests unitarios, las 12 consultas del lote, 3 casos propios y pruebas móviles. |
+| 6. Entregar | Hecho | Exportamos `n8n/workflow.json`, limpiamos documentación y armamos `presentacion/README.md`. |
 
----
+#### Registro de sesiones
 
-#### Registro de trabajo
+##### 1 de diciembre de 2026 — Arranque y alcance
+Nos reunimos los tres para organizar el repositorio y revisar el material del starter. Al principio evaluamos sumar canales como WhatsApp o Telegram y una tabla de sedes, pero al contrastar con la especificación técnica vimos que quedaba fuera de alcance y nos enfocamos en resolver bien el flujo principal por archivos y consola. También descartamos una tabla de roles genérica que habíamos generado como borrador y escribimos el reparto real del equipo.
 
-##### Sesión del 1 de diciembre de 2026
-* **Participantes:** Pía Silvera, Gonzalo Vazquez y Micaela Vera.
-* **Propósito:** Primera reunión de organización.
-* **Cambios realizados:** Creación del repositorio, estructuración inicial de carpetas y comienzo de la documentación.
-* **Decisiones:** Reparto de responsabilidades, horarios de reunión y definición del objetivo del prototipo.
-* **Dificultades:** Ninguna.
-* **Uso de IA o ayuda externa:** Consulta a los docentes sobre alcance y diseño esperado.
-* **Material descartado:** Ninguno.
-* **Próximos pasos:** Completar `docs/diseno.md` y preparar la estructura base del código.
+##### 8 de diciembre de 2026 — Diseño e interfaz web
+Micaela y Pía avanzamos con `docs/diseno.md` y el prototipo de la interfaz web. En clase discutimos si convenía filtrar preguntas muy cortas o spam desde Python antes de llamar a Gemini; decidimos validar al menos que la consulta no esté vacía ni tenga solo espacios y dejar las reglas de contenido para el flujo principal. Pía armó la primera versión de `web/` y ajustó la vista móvil para que el título no se corte en pantallas de 320 px.
+##### 9 de diciembre de 2026 — Flujo en n8n y procesador Python
+Gonzalo levantó n8n con Docker Compose, configuró la credencial de Gemini y armó el webhook inicial. Micaela implementó `app/processor.py` con lectura de `inbox/`, guardado atómico de `data/state.json` y `validate_response()`. El principal inconveniente fue que Gemini devolvía el JSON rodeado de texto extra o con nombres de claves en español (`estado`, `respuesta`); ajustamos la salida de n8n para respetar los seis nombres exactos del contrato y descartamos una primera versión de `validate_response()` que no revisaba duplicados en `sources`.
 
-##### Sesión del 8 de diciembre de 2026
-* **Participantes:** Micaela Vera y Pía Silvera.
-* **Propósito:** Redacción de `docs/diseno.md`, bitácora y prototipado web.
-* **Cambios realizados:** Se completaron problema, alcance, recorrido y decisiones en `docs/diseno.md`. Pía creó la interfaz inicial en HTML, CSS y JS.
-* **Decisiones:** Definir estados (`resolved`, `needs_review`, `error`) y derivación completa ante preguntas múltiples parcialmente no resolubles.
-* **Dificultades:** Ajuste de organización del trabajo y adaptación móvil.
-* **Uso de IA o ayuda externa:** Consulta de guía para estados de procesamiento y boceto inicial de interfaz.
-* **Material descartado:** Borrador genérico de IA para la tabla de roles, reemplazado por los roles reales del equipo.
-* **Próximos pasos:** Configurar n8n e implementar `app/processor.py`.
+##### 11 de diciembre de 2026 — Integración completa y ajuste de derivaciones
+Integramos el servidor web (`app/web_server.py`) escuchando solo en `127.0.0.1:8000` y corrimos el lote completo de 12 consultas. En la primera pasada notamos un problema importante: las consultas `009`, `010` y `011` salían marcadas como `resolved` aunque el texto admitía que no había información sobre clases presenciales en enero o pagos en cuotas. Para resolverlo, agregamos `apply_review_policy()` en `app/processor.py` y actualizamos los registros guardados sin gastar llamadas extra a la API. También eliminamos un `workflow.json` vacío que había quedado de prueba.
 
-##### Sesión del 9 de diciembre de 2026
-* **Participantes:** Gonzalo Vazquez y Micaela Vera.
-* **Propósito:** Configuración del workflow en n8n y programación de `app/processor.py`.
-* **Cambios realizados:** Gonzalo configuró Webhook y Gemini en n8n. Micaela programó lectura, envío, validación y persistencia en `app/processor.py`.
-* **Decisiones:** Validaciones estrictas de tipos y rechazo de consultas vacías.
-* **Dificultades:** Limpiar envoltorios de texto en la salida JSON de Gemini.
-* **Uso de IA o ayuda externa:** Revisión de especificación técnica y de `validate_response()`.
-* **Material descartado:** Primera versión simplificada de `validate_response()` que no validaba elementos de `sources`.
-* **Próximos pasos:** Integrar Python con n8n y probar el lote de 12 consultas.
+##### 14 de diciembre de 2026 — Exportación del workflow y cierre
+Exportamos el flujo final a `n8n/workflow.json` con el prompt ya alineado a la política de derivación y volvimos a correr las 12 consultas desde cero contra n8n local: obtuvimos 8 `resolved` y 4 `needs_review` en la primera pasada, y en la segunda corrida las 12 se omitieron correctamente. Al configurar `config.json` desde PowerShell tuvimos un error `JSONDecodeError` porque Windows lo guardó con marca UTF-8 BOM; lo resolvimos escribiéndolo sin BOM y actualizando también `config.example.json`.
 
-##### Sesión del 11 de diciembre de 2026
-* **Participantes:** Pía Silvera, Gonzalo Vazquez y Micaela Vera.
-* **Propósito:** Integrar procesador, n8n e interfaz web; ordenar el repositorio y ejecutar pruebas.
-* **Cambios realizados:** Organización en `app/`, `web/` y `tests/`; conexión de `app/web_server.py`; actualización de documentación.
-* **Decisiones:** Webhook detrás de Python, servidor en `127.0.0.1` y contrato de seis campos. Las consultas web no alteran `data/state.json`.
-* **Dificultades:** n8n inicialmente devolvía claves en español; se ajustó el nodo de salida al contrato.
-* **Pruebas y resultados:** Se agregó política local para derivar `009`, `010` y `011`; suite unitaria 10/10 aprobadas; lote 12/12 coincidente (8 `resolved`, 4 `needs_review`); interfaz verificada en 320 px y 390 px.
-* **Uso de IA o ayuda externa:** Apoyo en depuración de servidor web, tests unitarios y contrato JSON.
-* **Material descartado:** Archivo `workflow.json` vacío inicial.
-* **Próximos pasos:** Exportar el workflow funcional a `n8n/workflow.json` y probar en Docker local.
-
-##### Sesión del 14 de diciembre de 2026
-* **Participantes:** Pía Silvera, Gonzalo Vazquez y Micaela Vera.
-* **Propósito:** Versionar `n8n/workflow.json`, ejecutar lote local en Docker y cerrar documentación.
-* **Cambios realizados:** Exportación de `n8n/workflow.json` alineado a la política local, configuración de `config.json` en UTF-8 sin BOM, ejecución exitosa de 10/10 tests y 12/12 consultas en Docker local, y cierre de `docs/diseno.md` (Uso responsable de IA) y `docs/pruebas.md`.
-* **Decisiones:** Mantener doble resguardo (prompt en `n8n/workflow.json` + política local en `app/processor.py`).
-* **Dificultades:** PowerShell 5.1 guardó `config.json` con BOM; corregido escribiendo en UTF-8 sin BOM.
-* **Uso de IA o ayuda externa:** Revisión integral de consistencia documental y técnica.
-* **Material descartado:** Ninguno.
-* **Próximos pasos:** Defensa del proyecto.
-
----
-
-#### Autovalidación de la interfaz
-**Fecha:** 11 de diciembre de 2026
-* [x] Barra de navegación superior y encabezado de marca implementados.
-* [x] Botón **Consultar** con estados de interacción y bloqueo durante carga.
-* [x] Validación de consultas vacías antes de enviar al servidor.
-* [x] Tarjetas diferenciadas para respuesta resuelta, revisión y error técnico.
-* [x] Renderización y contraste verificados en escritorio y en móvil (320 px y 390 px).
+#### Comprobaciones de interfaz (11 de diciembre de 2026)
+* [x] Encabezado, campo de consulta y botón **Consultar** con bloqueo mientras responde el servidor.
+* [x] Validación de consultas vacías antes de enviar la petición.
+* [x] Visualización diferenciada para `resolved` (con fuentes), `needs_review` (con motivo) y error HTTP 502.
+* [x] Prueba responsiva en 320 px y 390 px sin desbordamiento horizontal.

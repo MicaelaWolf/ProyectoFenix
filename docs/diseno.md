@@ -1,79 +1,51 @@
 ### Diseño de la solución
 
 #### Problema y alcance
-El proyecto **Grupo Fénix** desarrolla un prototipo de chatbot capaz de responder consultas relacionadas con el **Centro Horizonte**, una institución educativa ficticia. El sistema atiende preguntas de posibles alumnos, estudiantes actuales y personas interesadas en su oferta educativa.
+El **Centro Horizonte** recibe consultas frecuentes sobre cursos, horarios, inscripciones, constancias y contacto administrativo. El objetivo del prototipo es automatizar las respuestas que tienen respaldo claro en la documentación institucional (`knowledge/knowledge_base.md`) y derivar a revisión humana aquellas que son ambiguas o piden datos no publicados.
 
-Recibe consultas mediante archivos `.txt` en `inbox/` y mediante una interfaz web local. Cada consulta se procesa con Python, n8n y Google Gemini utilizando exclusivamente la información de `knowledge/knowledge_base.md`.
-
-El alcance cubre información institucional, cursos, inscripciones, horarios, calendario y certificaciones, además de detectar preguntas ambiguas, datos no disponibles y solicitudes que requieren intervención humana (`needs_review`). Quedan fuera de alcance WhatsApp, Telegram, correo electrónico, inscripciones reales y bases de datos externas.
-
----
+El sistema trabaja con dos entradas: procesamiento por lotes desde archivos `.txt` en `inbox/` y consultas puntuales desde una interfaz web local. Quedan fuera de alcance canales como WhatsApp o correo electrónico, bases de datos externas y trámites reales de inscripción.
 
 #### Recorrido de una consulta
-1. **Entrada:** `python -m app.processor` lee los archivos `.txt` de `inbox/` y toma el nombre sin extensión como identificador. Complementariamente, `python -m app.web_server` permite enviar consultas interactivas sin alterar `data/state.json`.
-2. **Envío a n8n:** Python envía por `HTTP POST` al Webhook de n8n el `id`, la `consulta` y el texto completo de `knowledge/knowledge_base.md` en `documentacion`.
-3. **Orquestación e IA:** n8n arma el contexto institucional y consulta a Gemini exigiendo una salida JSON ajustada al contrato.
-4. **Validación y política local:** Python verifica los seis campos obligatorios (`id`, `category`, `status`, `answer`, `reason`, `sources`) y aplica una regla local de control para derivar disponibilidad presencial futura o pagos en cuotas.
-5. **Persistencia:** En lotes, guarda el resultado en `data/state.json` para conservar historial y evitar reprocesamientos.
+1. **Lectura (Python):** `app/processor.py` lee los archivos `.txt` de `inbox/` (usando el nombre sin extensión como `id`) y carga el texto de `knowledge/knowledge_base.md`. En paralelo, `app/web_server.py` recibe consultas desde el navegador en `POST /api/ask`.
+2. **Envío al flujo (HTTP):** Python llama a `call_n8n()` en `app/http_client.py` y envía por `POST` un JSON con `id`, `consulta` y `documentacion`.
+3. **Evaluación con IA (n8n + Gemini):** El webhook de n8n recibe los datos, arma el prompt con la documentación y consulta a Gemini pidiendo una respuesta JSON ajustada al contrato.
+4. **Control y guardado (Python):** Al recibir la respuesta, `validate_response()` revisa estructura y tipos, `apply_review_policy()` verifica que no se respondan como resueltos casos sin datos confirmados y `save_state()` guarda el resultado en `data/state.json`.
 
-**Responsabilidades de los componentes:**
-* **Python (`app/`):** lectura de archivos, comunicación HTTP, validación estructural, política local, persistencia JSON y servidor web local.
-* **n8n (`n8n/workflow.json`):** Webhook, construcción del prompt, llamada a Gemini y normalización de respuesta.
-* **Gemini:** interpretación de la consulta y respuesta fundamentada exclusivamente en la documentación recibida.
-* **Base de conocimientos (`knowledge/knowledge_base.md`):** única fuente de verdad institucional.
-* **Persistencia (`data/state.json`):** almacenamiento local del estado del lote.
+**Reparto de responsabilidades:**
+* **Python (`app/`):** maneja archivos, valida el JSON de entrada/salida, evita reenviar consultas ya terminadas, registra fallos técnicos y sirve la interfaz web local.
+* **n8n (`n8n/workflow.json`):** expone el webhook, prepara el contexto para Gemini y devuelve la respuesta en JSON.
+* **Gemini:** clasifica la pregunta y redacta la respuesta o el motivo de derivación según la base documental.
 
----
-
-#### Decisiones
-
-##### Estados de procesamiento
-* `resolved`: la consulta puede responderse con información explícita de la base de conocimientos y no requiere intervención humana.
-* `needs_review`: la consulta es ambigua, solicita información no disponible o requiere gestión administrativa.
-* `error`: fallo técnico durante el procesamiento (error de red, HTTP del Webhook, cuota excedida o formato inválido).
-
-##### Respuestas fundamentadas y política de derivación
-Gemini debe usar únicamente la base de conocimientos y citar las secciones fuente (`sources`). Como capa adicional de seguridad, el procesador local deriva a revisión consultas sobre modalidad presencial futura no confirmada o pagos en cuotas.
-
-##### Consultas con varias preguntas
-Si una consulta contiene varias preguntas y alguna requiere revisión, se deriva el conjunto completo (`needs_review` con `answer: null`) para evitar respuestas parciales confusas.
-
-##### Identificación y persistencia
-Las consultas guardadas en `data/state.json` como `resolved` o `needs_review` no se vuelven a enviar en ejecuciones posteriores. Las consultas en estado `error` sí se reintentan al volver a ejecutar el procesador.
-
-##### Manejo de errores
-Si `data/state.json` contiene JSON corrupto, el sistema informa el error explícitamente y detiene la ejecución sin sobrescribir el archivo.
-
----
-
+#### Decisiones técnicas
+* **Tres estados claros:** usamos `resolved` cuando toda la pregunta se responde con datos explícitos; `needs_review` cuando falta información, hay ambigüedad o se requiere intervención administrativa; y `error` exclusivamente cuando falla la red, el webhook o el formato del JSON.
+* **Envío de la documentación en el payload:** aunque `compose.yaml` monta `knowledge/` en `/files/knowledge` como solo lectura, decidimos leer `knowledge_base.md` en Python y enviarlo junto con la consulta. Así validamos antes de llamar a n8n que el archivo exista y no esté vacío, y mantenemos el mismo flujo tanto para `inbox/` como para la web.
+* **Derivación completa en preguntas múltiples:** si una consulta combina dos preguntas y una no tiene respaldo (por ejemplo, cómo inscribirse y si se puede pagar en cuotas), se deriva la consulta completa con `answer: null` para evitar respuestas a medias.
+* **Persistencia y reintentos:** las consultas en `resolved` o `needs_review` se omiten en corridas posteriores; las que quedan en `error` se vuelven a intentar la próxima vez que se ejecuta el script. Si `data/state.json` está dañado, el programa avisa y frena sin pisar el archivo.
 #### Uso responsable de IA
 
 ##### Datos y fundamentación
-El sistema trabaja exclusivamente con datos sintéticos (`knowledge/knowledge_base.md` con secciones `institucion`, `cursos`, `inscripciones`, `calendario`, `certificaciones` y consultas de prueba). **La documentación se utiliza solo como contexto en tiempo de ejecución para Gemini; no se entrena ni ajusta ningún modelo con datos del proyecto.**
+Trabajamos únicamente con datos sintéticos: la guía institucional en `knowledge/knowledge_base.md` (con cinco secciones: `institucion`, `cursos`, `inscripciones`, `calendario` y `certificaciones`) y consultas de prueba en texto plano. **La documentación se pasa solo como contexto en cada consulta; no entrenamos ni ajustamos ningún modelo con datos del proyecto.**
 
-La base contiene vacíos deliberados (oferta presencial en verano/enero, pagos en cuotas y aranceles de ciertos talleres). El sistema reconoce la falta de datos mediante el contrato JSON y la política determinista en Python que fuerza `needs_review`.
+La base tiene vacíos intencionales (no confirma cursos presenciales en enero, no informa pagos en cuotas y no publica aranceles para todos los talleres). Cuando falta un dato, el sistema no debe asumir que algo "no existe": marca la consulta como `needs_review` y explica qué información falta.
 
-##### Herramientas, transparencia y verificación
-La solución integra Python (`app/`), n8n (`n8n/workflow.json`) y Google Gemini:
-* Toda respuesta `resolved` expone las secciones fuente (`sources`) en `data/state.json` y en la interfaz web.
-* Ante ambigüedad o falta de información, se muestra el motivo de derivación (`reason`) en lugar de inferir datos.
-* El código y material generado con apoyo de IA fue verificado mediante pruebas unitarias (`tests/`), validación de contrato JSON y contraste manual contra `knowledge_base.md`.
+##### Transparencia y verificación
+* Cada respuesta `resolved` muestra las secciones de `knowledge_base.md` que la respaldan (`sources`), tanto en `data/state.json` como en la pantalla web.
+* Cuando una pregunta se deriva, el campo `reason` explica en lenguaje claro por qué no se pudo responder automáticamente.
+* Todo el código y los textos generados con apoyo de IA durante el desarrollo se revisaron manualmente, se contrastaron contra la especificación técnica y se validaron con 10 pruebas unitarias y 12 consultas de prueba.
 
 ##### Seguridad y privacidad
-* **Datos transmitidos y almacenados:** solo se envían el identificador, el texto de la consulta y la base sintética. `data/state.json` es local y está excluido en `.gitignore`.
-* **Protección de credenciales:** las API keys de Gemini residen únicamente en las credenciales internas de n8n, nunca en `config.example.json` ni en `n8n/workflow.json`. El servidor web escucha solo en `127.0.0.1`.
-* **Riesgos con datos reales:** en producción con estudiantes reales existiría riesgo de exposición de datos personales hacia servicios externos, requiriendo anonimización previa, cifrado y políticas de consentimiento.
+* **Qué se envía y qué se guarda:** a n8n y Gemini solo viajan el identificador, el texto de la consulta y la base sintética. `data/state.json` queda únicamente en la computadora local y está ignorado en `.gitignore`.
+* **Cuidado de claves:** la API key de Gemini se guarda únicamente dentro de las credenciales de n8n y nunca aparece en `config.example.json`, en `n8n/workflow.json` ni en las capturas. El servidor web escucha solo en `127.0.0.1`.
+* **Si se usara con personas reales:** habría que anonimizar nombres, correos o documentos antes de enviar consultas a una API externa y definir políticas de retención de datos.
 
-##### Análisis de riesgos y propuestas de mejora
-* **Riesgo de alucinación o respuesta parcial:** el modelo podría responder parcialmente preguntas múltiples o inferir disponibilidad futura. *Medida implementada:* prompt restrictivo en `n8n/workflow.json` más verificación determinista en `app/processor.py`.
-* **Dependencia de reglas locales ante paráfrasis:** las reglas locales cubren patrones detectados en pruebas (presencialidad futura y cuotas), pero formulaciones distintas dependen del modelo. *Mejora pendiente:* ampliar pruebas con paráfrasis y centralizar reglas semánticas.
-* **Ausencia de bandeja administrativa:** al derivar a `needs_review`, no se crea un ticket automático. *Mejora pendiente:* integrar creación de tickets para atención humana.
-
----
+##### Riesgos detectados y mejoras pendientes
+* **Respuestas demasiado optimistas ante falta de datos:** en nuestras primeras pruebas vimos que Gemini tendía a marcar como `resolved` consultas sobre enero o cuotas aun admitiendo que no había información. *Qué hicimos:* ajustamos el prompt en `n8n/workflow.json` y sumamos en `app/processor.py` la función `apply_review_policy()` como control adicional.
+* **Límite de las reglas por palabras clave:** el control local en Python busca frases específicas en español (como `"no hay informacion"` o `"cuota"`). Si el modelo redacta la falta de datos con otras palabras, dependemos del prompt de n8n. *Mejora pendiente:* ampliar los casos de prueba con distintas formas de preguntar lo mismo.
+* **Derivación sin notificación automática:** hoy `needs_review` deja el registro guardado, pero no avisa por correo ni abre un ticket para el equipo administrativo. *Mejora pendiente:* conectar las derivaciones a una bandeja o formulario de seguimiento.
 
 #### Organización del trabajo
-| Responsable | Tarea |
+| Integrante | Responsabilidad principal |
 | --- | --- |
-| **Pía Silvera** | Bitácora, pruebas de interfaz y diseño web. |
-| **Gonzalo Vazquez** | Configuración, exportación y pruebas del workflow en n8n. |
-| **Micaela Vera** | Estructura del repositorio, diseño técnico y programación en Python. |
+| **Pía Silvera** | Bitácora del equipo, diseño de la interfaz web y pruebas visuales. |
+| **Gonzalo Vazquez** | Armado del flujo en n8n, ajuste del prompt y exportación del workflow. |
+| **Micaela Vera** | Estructura del repositorio, redacción técnica, código Python y tests. |

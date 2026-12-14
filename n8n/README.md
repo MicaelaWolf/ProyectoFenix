@@ -1,22 +1,16 @@
-# Workflow de n8n
+### Workflow de n8n
 
-El workflow publicado se administra en n8n Cloud. Después de exportarlo, guarden el
-JSON en esta carpeta para conservar una copia versionable.
+Esta carpeta contiene la exportación versionada del workflow de **Proyecto Fénix** en [workflow.json](workflow.json), listo para ejecutarse localmente mediante Docker (`compose.yaml`) o importarse en n8n Cloud.
 
-## Integración
+#### Integración
+* **URL local (Docker):** `http://127.0.0.1:5678/webhook/centro-horizonte-consulta`
+* **URL de referencia (n8n Cloud):** `https://mariapiafenix.app.n8n.cloud/webhook/centro-horizonte-consulta`
+* **Método:** `POST`
+* **Entrada esperada:** objeto JSON con `id`, `consulta` y `documentacion`.
+* **Salida requerida:** objeto JSON directo con exactamente seis claves: `id`, `category`, `status`, `answer`, `reason` y `sources`.
 
-- URL de producción: `https://mariapiafenix.app.n8n.cloud/webhook/centro-horizonte-consulta`
-- Método: `POST`
-- Entrada: `id`, `consulta` y `documentacion`
-- Salida requerida: un objeto JSON directo con exactamente `id`, `category`,
-  `status`, `answer`, `reason` y `sources`
-
-El contrato de respuesta se verificó contra el Webhook y el procesador lo valida antes
-de mostrar la respuesta o guardarla. Si cambian el workflow, ejecuten las pruebas y
-una consulta antes de procesar el lote completo.
-
-El procesador aplica una política final de revisión: si una respuesta indica que no
-hay información para confirmar disponibilidad presencial futura o pagos en cuotas,
-la consulta completa pasa a `needs_review`. Esto también se aplica a resultados
-finalizados guardados anteriormente, sin volver a llamar al Webhook. Mantengan esta
-regla alineada con las instrucciones del workflow publicado.
+#### Reglas de negocio y alineación con Python
+1. El nodo de Gemini recibe instrucciones estrictas para responder únicamente con evidencia explícita de `documentacion` (`knowledge/knowledge_base.md`).
+2. Si la consulta contiene varias preguntas y al menos una no puede responderse con certeza (disponibilidad presencial futura no confirmada o pagos en cuotas), la consulta completa se clasifica como `needs_review` con `answer: null`.
+3. Además del prompt del workflow, `app/processor.py` aplica una política local de verificación posterior para garantizar que ningún caso sin respaldo documental quede guardado o mostrado como `resolved`.
+4. Si se modifica el workflow en n8n, exportar nuevamente el JSON sin credenciales sobre `n8n/workflow.json` y ejecutar `python -m unittest discover -s tests -v`.
